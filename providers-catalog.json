@@ -1,11 +1,11 @@
 {
   "$schema": "https://raw.githubusercontent.com/selfhosthub/studio-community/main/schemas/providers-catalog.schema.json",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "packages": [
     {
       "id": "shs/core",
       "display_name": "Core",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "tier": "community",
       "category": "flow",
       "description": "Built-in workflow utilities for data transformation, control flow, HTTP requests, notifications, and logging",

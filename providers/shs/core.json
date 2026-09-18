@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/selfhosthub/studio-community/main/schemas/provider.schema.json",
   "slug": "shs/core",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": "Core",
   "description": "Core workflow utilities for data transformation, control flow, and webhooks",
   "provider_type": "INTERNAL",
@@ -523,6 +523,7 @@
       "requires_credentials": false,
       "custom_ui": true,
       "orchestrator_hints": {
+        "inline": true,
         "pauses": true,
         "wait_for": "webhook_callback",
         "pause_status": "WAITING_FOR_WEBHOOK"

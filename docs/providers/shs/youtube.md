@@ -248,12 +248,11 @@ The most common upload error. Debug in this order:
 - Go to [youtube.com](https://youtube.com) and confirm you can upload manually
 - Some Google Workspace accounts don't have YouTube channels by default
 
-**4. Test the token directly with curl:**
-```bash
-# Get the access token (from worker internal endpoint)
-curl -s -H "X-Worker-Secret: $WORKER_SHARED_SECRET" \
-  "http://localhost:8000/api/v1/internal/credentials/{credential_id}/token"
+**4. Test the account directly with curl:**
 
+Get an access token for the same Google account from the [OAuth 2.0 Playground](https://developers.google.com/oauthplayground) with the `https://www.googleapis.com/auth/youtube.upload` scope, then:
+
+```bash
 # Test channel access
 curl -H "Authorization: Bearer {access_token}" \
   "https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true"

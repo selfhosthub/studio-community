@@ -1031,7 +1031,7 @@ openssl rand -hex 32
 | `SHS_FRONTEND_URL`            | `http://localhost:3000` | Public URL of the frontend (post-OAuth redirects)    |
 | `SHS_CORS_ORIGINS`        |             `*` | Restrict in production                          |
 | `CLOUDFLARE_TUNNEL_TOKEN` |               - | For custom domains                              |
-| `SHS_MAX_UPLOAD_SIZE_MB`  |           `100` | Max file size for worker uploads                |
+| `SHS_MAX_UPLOAD_SIZE_MB`  |          `1024` | Largest upload the API accepts, in MB           |
 
 ### RunPod Serverless variables (API-side)
 

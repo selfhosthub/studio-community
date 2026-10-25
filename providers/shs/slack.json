@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/selfhosthub/studio-community/main/schemas/provider.schema.json",
   "slug": "shs/slack",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "name": "Slack",
   "description": "Send messages to Slack channels",
   "provider_type": "API",
@@ -79,7 +79,6 @@
     "slack_send_message": {
       "display_name": "Send Message",
       "description": "Send a message to a Slack channel or user",
-      "service_type": "COMMUNICATION",
       "endpoint_url": "https://slack.com/api/chat.postMessage",
       "path": "/chat.postMessage",
       "method": "POST",

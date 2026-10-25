@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/selfhosthub/studio-community/main/schemas/provider.schema.json",
   "slug": "shs/json2video",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": "JSON2Video",
   "description": "Programmatic video generation with JSON2Video API",
   "provider_type": "API",
@@ -41,7 +41,6 @@
     "j2v_render": {
       "display_name": "Generate Video",
       "description": "Submit a video render job. Returns project ID immediately. Use webhook parameter for completion callbacks.",
-      "service_type": "AI",
       "iterable": false,
       "array_mapping_notice": "All items in this list are sent together and combined into a single video.",
       "path": "/movies",
@@ -2113,7 +2112,6 @@
     "j2v_get_video": {
       "display_name": "Get Video",
       "description": "Get the status and details of a rendered video. Returns download URL, subtitles, dimensions, and rendering metadata when complete.",
-      "service_type": "AI",
       "path": "/movies",
       "method": "GET",
       "requires_credentials": true,

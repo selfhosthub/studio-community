@@ -98,11 +98,11 @@ Instagram uses **Facebook OAuth** authentication. You need an Instagram Business
 ```
 Trigger: Manual or Schedule
   |
-Step 1: Create Image Container
+Node 1: Create Image Container
   - image_url: "https://example.com/photo.jpg"
   - caption: "Check out our latest product!"
   |
-Step 2: Publish Media
+Node 2: Publish Media
   - creation_id: {{ step1.id }}
 ```
 
@@ -113,15 +113,15 @@ Step 2: Publish Media
 ```
 Trigger: Manual
   |
-Step 1: Create Video Container
+Node 1: Create Video Container
   - video_url: "https://example.com/video.mp4"
   - caption: "New Reel!"
   - media_type: "REELS"
   |
-Step 2: Poll Service (Core)
+Node 2: Poll Service (Core)
   - Check Container Status until FINISHED
   |
-Step 3: Publish Media
+Node 3: Publish Media
   - creation_id: {{ step1.id }}
 ```
 
@@ -132,18 +132,18 @@ Step 3: Publish Media
 ```
 Trigger: Schedule (daily at 9am)
   |
-Step 1: List Media (last 10 posts)
+Node 1: List Media (last 10 posts)
   |
-Step 2: Get Post Insights (for each)
+Node 2: Get Post Insights (for each)
   |
-Step 3: Summarize with AI
+Node 3: Summarize with AI
   |
-Step 4: Send report via Slack/Email
+Node 4: Send report via Slack/Email
 ```
 
 ---
 
-## Multi-Step Workflows
+## Multi-Node Workflows
 
 > **Plus catalog:** Plus workflows and video walkthroughs come with a [SelfHost Innovators membership](https://www.skool.com/selfhostinnovators).
 

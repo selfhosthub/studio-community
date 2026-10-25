@@ -312,7 +312,6 @@
       "required": [
         "display_name",
         "description",
-        "service_type",
         "parameter_schema"
       ],
       "properties": {
@@ -324,7 +323,7 @@
         },
         "service_type": {
           "type": "string",
-          "description": "Service category (CORE, AI, AUTOMATION, COMMUNICATION, etc.)."
+          "description": "Ignored by the installer; the service type comes from ui_hints.categories."
         },
         "requires_credentials": {
           "type": "boolean",

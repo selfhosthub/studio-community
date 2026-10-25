@@ -332,7 +332,7 @@ Add interactive buttons to messages:
 ### Method 2: Studio Workflow
 
 Create a workflow with **Get Updates** service:
-1. Add **Get Updates** step
+1. Add **Get Updates** node
 2. Run workflow
 3. Check results for chat IDs
 

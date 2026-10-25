@@ -1,14 +1,14 @@
 # Run Once Per Item
 
-When a step receives a **list** as input, you decide how to handle it with the **Run once per item** toggle.
+When a node receives a **list** as input, you decide how to handle it with the **Run once per item** toggle.
 
 ---
 
 ## The Two Modes
 
-### Off - step runs once
+### Off - node runs once
 
-The step receives the full list but only uses the **first item**. Everything else is ignored.
+The node receives the full list but only uses the **first item**. Everything else is ignored.
 
 ```
   Prompt (3)            Style (3)
@@ -19,9 +19,9 @@ The step receives the full list but only uses the **first item**. Everything els
 └──────────────┘      └──────────────┘          1 run
 ```
 
-### On - step runs once per item
+### On - node runs once per item
 
-The step runs **N times**, once for each item. Multiple list inputs are paired together by position.
+The node runs **N times**, once for each item. Multiple list inputs are paired together by position.
 
 ```
   Prompt (3)       Style (3)                                  Output
@@ -40,7 +40,7 @@ Use this when you want one output per item - for example, generating one image p
 
 ### Chops at the shortest
 
-By default, the step stops when the **shortest list runs out**.
+By default, the node stops when the **shortest list runs out**.
 
 ```
   Prompt (3)       Style (2)                                  Output
@@ -81,8 +81,8 @@ Loop is toggled **per field** using the ↺ button next to the field selector. O
 
 ---
 
-## Exception: steps that combine instead of iterate
+## Exception: nodes that combine instead of iterate
 
-A few steps, like **video render**, don't offer this toggle. They take your **whole list at once** and combine everything into **one result** (e.g. a list of scenes → one video). You build these with a **scene template**: one scene you design, repeated N times, all assembled into a single output.
+A few nodes, like **video render**, don't offer this toggle. They take your **whole list at once** and combine everything into **one result** (e.g. a list of scenes → one video). You build these with a **scene template**: one scene you design, repeated N times, all assembled into a single output.
 
-The next step then receives a list of one, so it does **not** need "Run once per item" turned on.
+The next node then receives a list of one, so it does **not** need "Run once per item" turned on.

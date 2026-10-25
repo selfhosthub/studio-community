@@ -8,7 +8,7 @@ The Studio workflow catalog. Some entries are installable today; the rest are in
 
 ## What Are Workflows?
 
-A workflow is a sequence of connected steps that automate a task end to end. Each step calls a provider service - an AI model, a SaaS API, or a local tool - and passes its output to the next step. You configure a workflow once, run it whenever you need it, and pay nothing beyond the cost of your own API keys and compute.
+A workflow is a sequence of connected nodes that automate a task end to end. Each node calls a provider service - an AI model, a SaaS API, or a local tool - and passes its output to the next node. You configure a workflow once, run it whenever you need it, and pay nothing beyond the cost of your own API keys and compute.
 
 **Available to install today: 3.** One Community workflow (Faceless Video Pipeline) and two Plus workflows (Faceless Video API, Faceless Video API Webhook). The other 21 entries below are in development and cannot be installed yet.
 
@@ -25,7 +25,7 @@ Plus workflows require an entitlement token, which comes with a [SelfHost Innova
 
 ## Community Workflows
 
-Included free with every Studio installation. Each one solves a specific, common task in 1-4 steps.
+Included free with every Studio installation. Each one solves a specific, common task in 1-4 nodes.
 
 ### AI Blog Post Generator
 
@@ -34,7 +34,7 @@ Generate a structured blog post from a topic, starting with an outline and then 
 | | |
 |---|---|
 | **Providers** | OpenAI |
-| **Steps** | 2 |
+| **Nodes** | 2 |
 | **Category** | AI / Writing |
 
 ---
@@ -46,7 +46,7 @@ Generate high-quality AI images from text prompts using ComfyUI with customizabl
 | | |
 |---|---|
 | **Providers** | ComfyUI |
-| **Steps** | 1 |
+| **Nodes** | 1 |
 | **Category** | AI / Image |
 
 ---
@@ -58,7 +58,7 @@ Fetch data from Google Sheets, summarize it into an executive report using AI, a
 | | |
 |---|---|
 | **Providers** | OpenAI, Google |
-| **Steps** | 3 |
+| **Nodes** | 3 |
 | **Category** | Productivity |
 
 ---
@@ -70,7 +70,7 @@ Generate platform-specific social media posts for LinkedIn, Twitter/X, and Insta
 | | |
 |---|---|
 | **Providers** | OpenAI |
-| **Steps** | 3 |
+| **Nodes** | 3 |
 | **Category** | Marketing |
 
 ---
@@ -82,7 +82,7 @@ Generate structured content with AI and create a new page in a Notion database. 
 | | |
 |---|---|
 | **Providers** | OpenAI, Notion |
-| **Steps** | 3 |
+| **Nodes** | 3 |
 | **Category** | Productivity |
 
 ---
@@ -94,7 +94,7 @@ Format raw data into a polished notification message with AI and send it to a Te
 | | |
 |---|---|
 | **Providers** | OpenAI, Telegram |
-| **Steps** | 2 |
+| **Nodes** | 2 |
 | **Category** | Communication |
 
 ---
@@ -106,7 +106,7 @@ Extract structured data from unstructured text using AI and create records in Ai
 | | |
 |---|---|
 | **Providers** | OpenAI, Airtable |
-| **Steps** | 2 |
+| **Nodes** | 2 |
 | **Category** | Productivity |
 
 ---
@@ -118,7 +118,7 @@ Convert text to natural-sounding speech audio using the SHS Audio TTS service. M
 | | |
 |---|---|
 | **Providers** | SHS Audio |
-| **Steps** | 1 |
+| **Nodes** | 1 |
 | **Category** | AI / Audio |
 
 ---
@@ -130,7 +130,7 @@ Analyze customer messages for sentiment and issues, draft professional replies, 
 | | |
 |---|---|
 | **Providers** | Claude, Core |
-| **Steps** | 2 |
+| **Nodes** | 2 |
 | **Category** | AI / Support |
 
 ---
@@ -142,7 +142,7 @@ List files from a Google Drive folder and use AI to categorize them into suggest
 | | |
 |---|---|
 | **Providers** | OpenAI, Google |
-| **Steps** | 4 |
+| **Nodes** | 4 |
 | **Category** | Productivity |
 
 ---
@@ -154,14 +154,14 @@ Turn a news article into a narrated video with AI-generated images, TTS audio, p
 | | |
 |---|---|
 | **Providers** | OpenAI, ComfyUI, SHS Video, Core, YouTube |
-| **Steps** | 8 |
+| **Nodes** | 8 |
 | **Category** | Video |
 
 ---
 
 ## Plus Workflows
 
-Require an entitlement token, which comes with a [SelfHost Innovators membership](https://www.skool.com/selfhostinnovators). Multi-step automations aimed at the kind of work agencies bill for.
+Require an entitlement token, which comes with a [SelfHost Innovators membership](https://www.skool.com/selfhostinnovators). Multi-node automations aimed at the kind of work agencies bill for.
 
 ### AI Email Triage Agent
 
@@ -171,7 +171,7 @@ Require an entitlement token, which comes with a [SelfHost Innovators membership
 |---|---|
 | **Replaces** | Commercial email-triage tooling |
 | **Providers** | Claude, Google, Airtable, Notion, Telegram |
-| **Steps** | 6 |
+| **Nodes** | 6 |
 | **Trigger** | Schedule (every 15 min) |
 | **Category** | AI / Productivity |
 
@@ -185,7 +185,7 @@ The full AI SDR loop. A lead fills out your form, AI instantly researches their 
 |---|---|
 | **Replaces** | Commercial AI SDR tooling |
 | **Providers** | Claude, Perplexity, Airtable |
-| **Steps** | 8 |
+| **Nodes** | 8 |
 | **Trigger** | Webhook |
 | **Category** | Sales |
 
@@ -199,7 +199,7 @@ One form submission, complete client setup in under 60 seconds. AI generates a p
 |---|---|
 | **Replaces** | Manual client onboarding (30-60 min per client) |
 | **Providers** | OpenAI, Notion, Airtable, Google, Telegram |
-| **Steps** | 6 |
+| **Nodes** | 6 |
 | **Trigger** | Webhook |
 | **Category** | Operations |
 
@@ -213,7 +213,7 @@ Drop any document into a watched Drive folder - invoice, contract, resume, repor
 |---|---|
 | **Replaces** | Manual data entry and commercial OCR tooling |
 | **Providers** | Claude, Airtable, Google, Telegram |
-| **Steps** | 6 |
+| **Nodes** | 6 |
 | **Trigger** | Webhook |
 | **Category** | AI / Data |
 
@@ -227,7 +227,7 @@ Studio's killer differentiator. Send any brief simultaneously to OpenAI, Claude,
 |---|---|
 | **Replaces** | Running the same prompt across several models by hand |
 | **Providers** | OpenAI, Claude, Gemini, Notion |
-| **Steps** | 6 (3-way parallel fanout) |
+| **Nodes** | 6 (3-way parallel fanout) |
 | **Trigger** | Manual |
 | **Category** | AI |
 
@@ -241,7 +241,7 @@ Every week Studio pulls top-performing content in your niche from YouTube, AI an
 |---|---|
 | **Replaces** | Content agency retainers for research, creation, and scheduling |
 | **Providers** | Claude, OpenAI, YouTube, ComfyUI |
-| **Steps** | 8 |
+| **Nodes** | 8 |
 | **Trigger** | Schedule (weekly) |
 | **Category** | Marketing |
 
@@ -255,7 +255,7 @@ Your brand's comment section, always monitored. Every 6 hours Studio pulls new c
 |---|---|
 | **Replaces** | Commercial reputation-monitoring tooling |
 | **Providers** | Gemini, Claude, YouTube, Airtable, Telegram |
-| **Steps** | 7 |
+| **Nodes** | 7 |
 | **Trigger** | Schedule (every 6 hours) |
 | **Category** | Marketing |
 
@@ -269,7 +269,7 @@ Every inbound SMS to your Twilio number gets an instant AI response. Claude read
 |---|---|
 | **Replaces** | First-touch lead qualification by SMS tools or live agents |
 | **Providers** | Claude, Twilio, Airtable, Telegram |
-| **Steps** | 6 |
+| **Nodes** | 6 |
 | **Trigger** | Webhook |
 | **Category** | Sales |
 
@@ -283,7 +283,7 @@ Deep research on any company, competitor, or market - fully automated. Perplexit
 |---|---|
 | **Replaces** | Analyst time and commercial competitive-intelligence tooling |
 | **Providers** | Claude, OpenAI, Perplexity, Notion, Google |
-| **Steps** | 6 (3-way parallel research) |
+| **Nodes** | 6 (3-way parallel research) |
 | **Trigger** | Schedule (weekly) or Manual |
 | **Category** | Research |
 
@@ -297,7 +297,7 @@ Brief in, three ad variants out. AI writes three distinct script angles, ComfyUI
 |---|---|
 | **Replaces** | Video ad production and editing time |
 | **Providers** | OpenAI, ComfyUI, SHS Audio |
-| **Steps** | 13 (6-way parallel fanout) |
+| **Nodes** | 13 (6-way parallel fanout) |
 | **Trigger** | Manual |
 | **Category** | Video |
 
@@ -308,7 +308,7 @@ Brief in, three ad variants out. AI writes three distinct script angles, ComfyUI
 | Guide | Description |
 |-------|-------------|
 | [Scene Templates](shs/scene-templates.md) | How scene templates drive video composition |
-| [Run Once Per Item](shs/item-groups.md) | How list inputs are paired and iterated across step runs - covers single vs. list inputs, zip behavior, chop vs. loop |
+| [Run Once Per Item](shs/item-groups.md) | How list inputs are paired and iterated across node runs - covers single vs. list inputs, zip behavior, chop vs. loop |
 
 ---
 

@@ -53,11 +53,11 @@ Submit a video render job.
 }
 ```
 
-**Mapping files from a previous step:** map an element's `src` to a previous
-step's file output directly (e.g. an image step's `downloaded_files`). You do
+**Mapping files from a previous node:** map an element's `src` to a previous
+node's file output directly (e.g. an image node's `downloaded_files`). You do
 not pick a URL sub-field - Studio fills in the fetch URL for each file
 automatically. When you map a **list** of files, all of them are sent together
-and combined into one video (the step does not run once per file); use the
+and combined into one video (the node does not run once per file); use the
 element's `count` to control how many are placed per scene.
 
 ### Get Video
@@ -161,7 +161,7 @@ Check job status and get download URL.
 ```
 Trigger: New post data
   ↓
-Step 1: JSON2Video Generate
+Node 1: JSON2Video Generate
   - Scenes:
     - Image with title overlay
     - Content slides
@@ -169,9 +169,9 @@ Step 1: JSON2Video Generate
   - Width: 1080
   - Height: 1920 (vertical)
   ↓
-Step 2: Wait for completion (poll or webhook)
+Node 2: Wait for completion (poll or webhook)
   ↓
-Step 3: Upload to social platform
+Node 3: Upload to social platform
 ```
 
 ### Product Demo Video
@@ -181,13 +181,13 @@ Step 3: Upload to social platform
 ```
 Trigger: Product updated
   ↓
-Step 1: JSON2Video Generate
+Node 1: JSON2Video Generate
   - Scene 1: Product image with zoom
   - Scene 2: Feature highlights (text overlays)
   - Scene 3: Pricing with CTA
   - Voice: AI narration of features
   ↓
-Step 2: Save to product library
+Node 2: Save to product library
 ```
 
 ### News Recap Video
@@ -197,20 +197,20 @@ Step 2: Save to product library
 ```
 Trigger: Daily schedule
   ↓
-Step 1: Fetch top stories
+Node 1: Fetch top stories
   ↓
-Step 2: Generate voice scripts
+Node 2: Generate voice scripts
   ↓
-Step 3: JSON2Video Generate
+Node 3: JSON2Video Generate
   - For each story: image + voice + text
   - Auto-generated subtitles
   ↓
-Step 4: Post to YouTube
+Node 4: Post to YouTube
 ```
 
 ---
 
-## Multi-Step Workflows
+## Multi-Node Workflows
 
 > **Plus catalog:** Plus workflows and video walkthroughs come with a [SelfHost Innovators membership](https://www.skool.com/selfhostinnovators).
 
@@ -312,16 +312,16 @@ Subtitles are configured as a movie-level element in the `elements` array (not p
 
 ## Completion Mode (Studio)
 
-The Generate Video step supports two completion modes (set per step in the flow editor):
+The Generate Video node supports two completion modes (set per node in the flow editor):
 
 - **Poll for result** (`get`): Studio polls the render status until it's `done`, then returns the video. Synchronous; holds a worker for the render duration.
 - **Wait for provider callback** (`webhook`): Studio mints a **unique callback URL per render**, injects it into the request automatically, and releases the worker. json2video posts the finished video back to that URL and Studio downloads it and continues.
 
-Webhook mode needs no configuration on json2video and no callback key: the callback URL is generated per render (it carries an unguessable token that is the only auth, since json2video sends no signature), so concurrent runs and fan-out iterations all self-route. The deployment must have `API_BASE_URL` set to an absolute, publicly reachable URL, because json2video calls it directly, so a relative URL won't work (Studio fails the step at enqueue if it's unset).
+Webhook mode needs no configuration on json2video and no callback key: the callback URL is generated per render (it carries an unguessable token that is the only auth, since json2video sends no signature), so concurrent runs and fan-out iterations all self-route. The deployment must have `API_BASE_URL` set to an absolute, publicly reachable URL, because json2video calls it directly, so a relative URL won't work (Studio fails the node at enqueue if it's unset).
 
 The inbound callback body is **flat** (not nested under `movie` like the GET status response): success carries `$.url` (the MP4); a failed render fires with the url empty.
 
-In webhook mode the step also exposes a **Check Status** button (manual poll fallback via the GET status endpoint) in case a callback is delayed or lost. In poll mode no button is needed, because Studio polls automatically.
+In webhook mode the node also exposes a **Check Status** button (manual poll fallback via the GET status endpoint) in case a callback is delayed or lost. In poll mode no button is needed, because Studio polls automatically.
 
 ## Export Destinations
 

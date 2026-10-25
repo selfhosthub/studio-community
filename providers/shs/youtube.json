@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/selfhosthub/studio-community/main/schemas/provider.schema.json",
   "slug": "shs/youtube",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": "YouTube",
   "description": "YouTube integration for video management, comments, and analytics",
   "provider_type": "API",
@@ -96,8 +96,7 @@
   "services": {
     "youtube_upload_video": {
       "display_name": "Upload Video",
-      "description": "Upload a video file to YouTube with metadata. Handles resumable upload (init + file stream) in a single step.",
-      "service_type": "SOCIAL_MEDIA",
+      "description": "Upload a video file to YouTube with metadata. Handles resumable upload (init + file stream) in a single node.",
       "endpoint_url": "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status,recordingDetails",
       "method": "POST",
       "requires_credentials": true,
@@ -588,54 +587,70 @@
       },
       "queue": "transfer_jobs"
     },
-    "youtube_set_thumbnail": {
-      "display_name": "Set Thumbnail",
-      "description": "Upload a custom thumbnail image for a YouTube video.",
-      "service_type": "SOCIAL_MEDIA",
-      "endpoint_url": "https://www.googleapis.com/upload/youtube/v3/thumbnails/set",
+    "youtube_create_playlist": {
+      "display_name": "Create Playlist",
+      "description": "Create a new playlist on the authenticated user's YouTube channel",
+      "endpoint_url": "https://www.googleapis.com/youtube/v3/playlists",
       "method": "POST",
       "requires_credentials": true,
-      "is_active": true,
       "parameter_mapping": {
-        "file_source_param": "body_source_url",
-        "body_content_type_param": "content_type",
         "query": [
-          "videoId"
+          "part"
         ]
+      },
+      "request_body_template": {
+        "snippet": {
+          "title": "{{ parameters.title }}",
+          "description": "{{ parameters.description }}"
+        },
+        "status": {
+          "privacyStatus": "{{ parameters.privacyStatus }}"
+        }
       },
       "parameter_schema": {
         "type": "object",
         "required": [
-          "videoId",
-          "body_source_url"
+          "title"
         ],
         "properties": {
-          "videoId": {
+          "title": {
             "type": "string",
-            "title": "Video ID",
-            "description": "The YouTube video ID to set the thumbnail for",
+            "title": "Playlist Title",
+            "description": "Name of the playlist",
             "ui": {
               "section": "basic",
               "order": 1
             }
           },
-          "body_source_url": {
+          "description": {
             "type": "string",
-            "format": "uri",
-            "title": "Thumbnail Image URL",
-            "description": "URL to the thumbnail image file (JPEG, PNG, GIF, BMP - max 2MB)",
+            "title": "Description",
+            "description": "Playlist description",
             "ui": {
               "section": "basic",
-              "order": 2
+              "order": 2,
+              "widget": "textarea"
             }
           },
-          "content_type": {
+          "privacyStatus": {
             "type": "string",
-            "title": "Content Type",
-            "default": "image/jpeg",
+            "title": "Privacy Status",
+            "enum": [
+              "public",
+              "unlisted",
+              "private"
+            ],
+            "default": "private",
             "ui": {
-              "section": "options",
-              "order": 1
+              "section": "basic",
+              "order": 3
+            }
+          },
+          "part": {
+            "type": "string",
+            "default": "snippet,status",
+            "ui": {
+              "hidden": true
             }
           }
         }
@@ -643,25 +658,125 @@
       "result_schema": {
         "type": "object",
         "properties": {
-          "status_code": {
-            "type": "integer"
+          "id": {
+            "type": "string"
           },
-          "response_body": {
+          "snippet": {
             "type": "object",
             "properties": {
-              "items": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "default": {
-                      "type": "object"
-                    },
-                    "medium": {
-                      "type": "object"
-                    },
-                    "high": {
-                      "type": "object"
+              "title": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "example_parameters": {
+        "title": "My Playlist",
+        "description": "A collection of my favorite videos.",
+        "privacyStatus": "private"
+      },
+      "ui_hints": {
+        "color": "#FF0000",
+        "icon": "plus-circle",
+        "sections": {
+          "basic": {
+            "title": "Basic",
+            "collapsed": false,
+            "order": 1
+          }
+        },
+        "categories": [
+          "social_media"
+        ]
+      }
+    },
+    "youtube_post_comment": {
+      "display_name": "Post Comment",
+      "description": "Post a new top-level comment on a YouTube video",
+      "endpoint_url": "https://www.googleapis.com/youtube/v3/commentThreads",
+      "method": "POST",
+      "requires_credentials": true,
+      "parameter_mapping": {
+        "query": [
+          "part"
+        ]
+      },
+      "request_body_template": {
+        "snippet": {
+          "videoId": "{{ parameters.videoId }}",
+          "topLevelComment": {
+            "snippet": {
+              "textOriginal": "{{ parameters.text }}"
+            }
+          }
+        }
+      },
+      "parameter_schema": {
+        "type": "object",
+        "required": [
+          "videoId",
+          "text"
+        ],
+        "properties": {
+          "videoId": {
+            "type": "string",
+            "title": "Video ID",
+            "description": "The YouTube video ID to comment on",
+            "ui": {
+              "section": "basic",
+              "order": 1
+            }
+          },
+          "text": {
+            "type": "string",
+            "title": "Comment Text",
+            "description": "The text of the comment to post",
+            "ui": {
+              "section": "basic",
+              "order": 2,
+              "widget": "textarea"
+            }
+          },
+          "part": {
+            "type": "string",
+            "default": "snippet",
+            "ui": {
+              "hidden": true
+            }
+          }
+        }
+      },
+      "result_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "snippet": {
+            "type": "object",
+            "properties": {
+              "videoId": {
+                "type": "string"
+              },
+              "topLevelComment": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "snippet": {
+                    "type": "object",
+                    "properties": {
+                      "textDisplay": {
+                        "type": "string"
+                      },
+                      "authorDisplayName": {
+                        "type": "string"
+                      },
+                      "publishedAt": {
+                        "type": "string"
+                      }
                     }
                   }
                 }
@@ -672,11 +787,153 @@
       },
       "example_parameters": {
         "videoId": "dQw4w9WgXcQ",
-        "body_source_url": "https://example.com/thumbnail.jpg"
+        "text": "Great video! Thanks for sharing."
       },
       "ui_hints": {
         "color": "#FF0000",
-        "icon": "image",
+        "icon": "message-square",
+        "sections": {
+          "basic": {
+            "title": "Basic",
+            "collapsed": false,
+            "order": 1
+          }
+        },
+        "categories": [
+          "social_media"
+        ]
+      }
+    },
+    "youtube_get_video": {
+      "display_name": "Get Video Details",
+      "description": "Retrieve detailed information, statistics, and content details for a specific YouTube video",
+      "endpoint_url": "https://www.googleapis.com/youtube/v3/videos",
+      "method": "GET",
+      "requires_credentials": true,
+      "parameter_mapping": {
+        "query": [
+          "id",
+          "part"
+        ]
+      },
+      "parameter_schema": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Video ID",
+            "description": "The YouTube video ID",
+            "ui": {
+              "section": "basic",
+              "order": 1,
+              "placeholder": "dQw4w9WgXcQ"
+            }
+          },
+          "part": {
+            "type": "string",
+            "title": "Response Parts",
+            "description": "Comma-separated resource properties to include",
+            "default": "snippet,statistics,status,contentDetails",
+            "ui": {
+              "section": "options",
+              "order": 1
+            }
+          }
+        }
+      },
+      "result_schema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "snippet": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "publishedAt": {
+                      "type": "string"
+                    },
+                    "channelTitle": {
+                      "type": "string"
+                    },
+                    "tags": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "thumbnails": {
+                      "type": "object"
+                    }
+                  }
+                },
+                "statistics": {
+                  "type": "object",
+                  "properties": {
+                    "viewCount": {
+                      "type": "string"
+                    },
+                    "likeCount": {
+                      "type": "string"
+                    },
+                    "favoriteCount": {
+                      "type": "string"
+                    },
+                    "commentCount": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "contentDetails": {
+                  "type": "object",
+                  "properties": {
+                    "duration": {
+                      "type": "string"
+                    },
+                    "dimension": {
+                      "type": "string"
+                    },
+                    "definition": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "status": {
+                  "type": "object",
+                  "properties": {
+                    "uploadStatus": {
+                      "type": "string"
+                    },
+                    "privacyStatus": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "example_parameters": {
+        "id": "dQw4w9WgXcQ"
+      },
+      "ui_hints": {
+        "color": "#FF0000",
+        "icon": "film",
         "sections": {
           "basic": {
             "title": "Basic",
@@ -692,13 +949,11 @@
         "categories": [
           "social_media"
         ]
-      },
-      "queue": "transfer_jobs"
+      }
     },
     "youtube_list_videos": {
       "display_name": "List My Videos",
       "description": "Get videos from the authenticated user's YouTube channel with statistics",
-      "service_type": "SOCIAL_MEDIA",
       "endpoint_url": "https://www.googleapis.com/youtube/v3/search",
       "method": "GET",
       "requires_credentials": true,
@@ -870,43 +1125,152 @@
         ]
       }
     },
-    "youtube_get_video": {
-      "display_name": "Get Video Details",
-      "description": "Retrieve detailed information, statistics, and content details for a specific YouTube video",
-      "service_type": "SOCIAL_MEDIA",
-      "endpoint_url": "https://www.googleapis.com/youtube/v3/videos",
+    "youtube_list_channels": {
+      "display_name": "List My Channels",
+      "description": "Get channel details and statistics for the authenticated user's YouTube channels",
+      "endpoint_url": "https://www.googleapis.com/youtube/v3/channels",
       "method": "GET",
       "requires_credentials": true,
       "parameter_mapping": {
         "query": [
-          "id",
-          "part"
+          "part",
+          "mine"
         ]
       },
       "parameter_schema": {
         "type": "object",
-        "required": [
-          "id"
-        ],
         "properties": {
-          "id": {
+          "part": {
             "type": "string",
-            "title": "Video ID",
-            "description": "The YouTube video ID",
+            "title": "Response Parts",
+            "default": "snippet,statistics,contentDetails",
+            "ui": {
+              "section": "options",
+              "order": 1
+            }
+          },
+          "mine": {
+            "type": "boolean",
+            "default": true,
+            "ui": {
+              "hidden": true
+            }
+          }
+        }
+      },
+      "result_schema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "snippet": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "customUrl": {
+                      "type": "string"
+                    },
+                    "thumbnails": {
+                      "type": "object"
+                    }
+                  }
+                },
+                "statistics": {
+                  "type": "object",
+                  "properties": {
+                    "viewCount": {
+                      "type": "string"
+                    },
+                    "subscriberCount": {
+                      "type": "string"
+                    },
+                    "videoCount": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "example_parameters": {},
+      "ui_hints": {
+        "color": "#FF0000",
+        "icon": "tv",
+        "sections": {
+          "options": {
+            "title": "Options",
+            "collapsed": true,
+            "order": 1
+          }
+        },
+        "categories": [
+          "social_media"
+        ]
+      }
+    },
+    "youtube_list_playlists": {
+      "display_name": "List My Playlists",
+      "description": "Get playlists owned by the authenticated user's YouTube channel",
+      "endpoint_url": "https://www.googleapis.com/youtube/v3/playlists",
+      "method": "GET",
+      "requires_credentials": true,
+      "parameter_mapping": {
+        "query": [
+          "part",
+          "mine",
+          "maxResults",
+          "pageToken"
+        ]
+      },
+      "parameter_schema": {
+        "type": "object",
+        "properties": {
+          "maxResults": {
+            "type": "integer",
+            "title": "Max Results",
+            "description": "Number of playlists to return (1-50)",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 25,
             "ui": {
               "section": "basic",
-              "order": 1,
-              "placeholder": "dQw4w9WgXcQ"
+              "order": 1
+            }
+          },
+          "pageToken": {
+            "type": "string",
+            "title": "Page Token",
+            "description": "Token for the next page of results",
+            "ui": {
+              "section": "options",
+              "order": 1
             }
           },
           "part": {
             "type": "string",
-            "title": "Response Parts",
-            "description": "Comma-separated resource properties to include",
-            "default": "snippet,statistics,status,contentDetails",
+            "default": "snippet,status,contentDetails",
             "ui": {
-              "section": "options",
-              "order": 1
+              "hidden": true
+            }
+          },
+          "mine": {
+            "type": "boolean",
+            "default": true,
+            "ui": {
+              "hidden": true
             }
           }
         }
@@ -934,33 +1298,15 @@
                     "publishedAt": {
                       "type": "string"
                     },
-                    "channelTitle": {
-                      "type": "string"
-                    },
-                    "tags": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
-                    },
                     "thumbnails": {
                       "type": "object"
                     }
                   }
                 },
-                "statistics": {
+                "status": {
                   "type": "object",
                   "properties": {
-                    "viewCount": {
-                      "type": "string"
-                    },
-                    "likeCount": {
-                      "type": "string"
-                    },
-                    "favoriteCount": {
-                      "type": "string"
-                    },
-                    "commentCount": {
+                    "privacyStatus": {
                       "type": "string"
                     }
                   }
@@ -968,39 +1314,34 @@
                 "contentDetails": {
                   "type": "object",
                   "properties": {
-                    "duration": {
-                      "type": "string"
-                    },
-                    "dimension": {
-                      "type": "string"
-                    },
-                    "definition": {
-                      "type": "string"
-                    }
-                  }
-                },
-                "status": {
-                  "type": "object",
-                  "properties": {
-                    "uploadStatus": {
-                      "type": "string"
-                    },
-                    "privacyStatus": {
-                      "type": "string"
+                    "itemCount": {
+                      "type": "integer"
                     }
                   }
                 }
               }
             }
+          },
+          "nextPageToken": {
+            "type": "string"
           }
         }
       },
+      "output_view": {
+        "type": "table",
+        "source": "items",
+        "columns": [
+          "snippet.title",
+          "contentDetails.itemCount",
+          "status.privacyStatus"
+        ]
+      },
       "example_parameters": {
-        "id": "dQw4w9WgXcQ"
+        "maxResults": 25
       },
       "ui_hints": {
         "color": "#FF0000",
-        "icon": "film",
+        "icon": "list",
         "sections": {
           "basic": {
             "title": "Basic",
@@ -1018,10 +1359,534 @@
         ]
       }
     },
+    "youtube_list_comments": {
+      "display_name": "List Video Comments",
+      "description": "Retrieve comment threads on a YouTube video",
+      "endpoint_url": "https://www.googleapis.com/youtube/v3/commentThreads",
+      "method": "GET",
+      "requires_credentials": true,
+      "parameter_mapping": {
+        "query": [
+          "videoId",
+          "part",
+          "maxResults",
+          "pageToken",
+          "order"
+        ]
+      },
+      "parameter_schema": {
+        "type": "object",
+        "required": [
+          "videoId"
+        ],
+        "properties": {
+          "videoId": {
+            "type": "string",
+            "title": "Video ID",
+            "description": "The YouTube video ID to get comments for",
+            "ui": {
+              "section": "basic",
+              "order": 1
+            }
+          },
+          "maxResults": {
+            "type": "integer",
+            "title": "Max Results",
+            "description": "Number of comment threads to return (1-100)",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20,
+            "ui": {
+              "section": "basic",
+              "order": 2
+            }
+          },
+          "order": {
+            "type": "string",
+            "title": "Sort Order",
+            "enum": [
+              "time",
+              "relevance"
+            ],
+            "enumNames": [
+              "Time",
+              "Relevance"
+            ],
+            "default": "time",
+            "ui": {
+              "section": "basic",
+              "order": 3
+            }
+          },
+          "pageToken": {
+            "type": "string",
+            "title": "Page Token",
+            "description": "Token for the next page of results",
+            "ui": {
+              "section": "options",
+              "order": 1
+            }
+          },
+          "part": {
+            "type": "string",
+            "default": "snippet,replies",
+            "ui": {
+              "hidden": true
+            }
+          }
+        }
+      },
+      "result_schema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "snippet": {
+                  "type": "object",
+                  "properties": {
+                    "videoId": {
+                      "type": "string"
+                    },
+                    "totalReplyCount": {
+                      "type": "integer"
+                    },
+                    "topLevelComment": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "snippet": {
+                          "type": "object",
+                          "properties": {
+                            "authorDisplayName": {
+                              "type": "string"
+                            },
+                            "authorProfileImageUrl": {
+                              "type": "string"
+                            },
+                            "textDisplay": {
+                              "type": "string"
+                            },
+                            "textOriginal": {
+                              "type": "string"
+                            },
+                            "likeCount": {
+                              "type": "integer"
+                            },
+                            "publishedAt": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "replies": {
+                  "type": "object",
+                  "properties": {
+                    "comments": {
+                      "type": "array"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "nextPageToken": {
+            "type": "string"
+          }
+        }
+      },
+      "output_view": {
+        "type": "list",
+        "source": "items"
+      },
+      "example_parameters": {
+        "videoId": "dQw4w9WgXcQ",
+        "maxResults": 20
+      },
+      "ui_hints": {
+        "color": "#FF0000",
+        "icon": "message-circle",
+        "sections": {
+          "basic": {
+            "title": "Basic",
+            "collapsed": false,
+            "order": 1
+          },
+          "options": {
+            "title": "Options",
+            "collapsed": true,
+            "order": 2
+          }
+        },
+        "categories": [
+          "social_media"
+        ]
+      }
+    },
+    "youtube_update_video": {
+      "display_name": "Update Video",
+      "description": "Update the title, description, tags, or privacy status of an existing YouTube video",
+      "endpoint_url": "https://www.googleapis.com/youtube/v3/videos",
+      "method": "PUT",
+      "requires_credentials": true,
+      "parameter_mapping": {
+        "query": [
+          "part"
+        ]
+      },
+      "request_body_template": {
+        "id": "{{ parameters.video_id }}",
+        "snippet": {
+          "title": "{{ parameters.title }}",
+          "description": "{{ parameters.description }}",
+          "tags": "{{ parameters.tags }}",
+          "categoryId": "{{ parameters.categoryId }}"
+        },
+        "status": {
+          "privacyStatus": "{{ parameters.privacyStatus }}"
+        }
+      },
+      "parameter_schema": {
+        "type": "object",
+        "required": [
+          "video_id",
+          "title"
+        ],
+        "properties": {
+          "video_id": {
+            "type": "string",
+            "title": "Video ID",
+            "description": "The YouTube video ID to update",
+            "ui": {
+              "section": "basic",
+              "order": 1
+            }
+          },
+          "title": {
+            "type": "string",
+            "title": "Video Title",
+            "description": "Updated video title (max 100 characters)",
+            "maxLength": 100,
+            "ui": {
+              "section": "basic",
+              "order": 2
+            }
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "Updated video description",
+            "ui": {
+              "section": "basic",
+              "order": 3,
+              "widget": "textarea"
+            }
+          },
+          "tags": {
+            "type": "array",
+            "title": "Tags",
+            "description": "Updated tags for the video",
+            "items": {
+              "type": "string"
+            },
+            "ui": {
+              "section": "options",
+              "order": 1,
+              "widget": "tags"
+            }
+          },
+          "categoryId": {
+            "type": "string",
+            "title": "Category",
+            "description": "YouTube video category.",
+            "enum": [
+              "1",
+              "2",
+              "10",
+              "15",
+              "17",
+              "19",
+              "20",
+              "22",
+              "23",
+              "24",
+              "25",
+              "26",
+              "27",
+              "28",
+              "29"
+            ],
+            "enumNames": [
+              "Film & Animation",
+              "Autos & Vehicles",
+              "Music",
+              "Pets & Animals",
+              "Sports",
+              "Travel & Events",
+              "Gaming",
+              "People & Blogs",
+              "Comedy",
+              "Entertainment",
+              "News & Politics",
+              "Howto & Style",
+              "Education",
+              "Science & Technology",
+              "Nonprofits & Activism"
+            ],
+            "default": "22",
+            "ui": {
+              "section": "options",
+              "order": 2
+            }
+          },
+          "privacyStatus": {
+            "type": "string",
+            "title": "Privacy Status",
+            "enum": [
+              "public",
+              "unlisted",
+              "private"
+            ],
+            "enumNames": [
+              "Public",
+              "Unlisted",
+              "Private"
+            ],
+            "ui": {
+              "section": "basic",
+              "order": 4
+            }
+          },
+          "part": {
+            "type": "string",
+            "default": "snippet,status",
+            "ui": {
+              "hidden": true
+            }
+          }
+        }
+      },
+      "result_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "snippet": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          },
+          "status": {
+            "type": "object",
+            "properties": {
+              "privacyStatus": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "example_parameters": {
+        "video_id": "dQw4w9WgXcQ",
+        "title": "Updated Video Title",
+        "description": "Updated description for this video."
+      },
+      "ui_hints": {
+        "color": "#FF0000",
+        "icon": "edit",
+        "sections": {
+          "basic": {
+            "title": "Basic",
+            "collapsed": false,
+            "order": 1
+          },
+          "options": {
+            "title": "Options",
+            "collapsed": true,
+            "order": 2
+          }
+        },
+        "categories": [
+          "social_media"
+        ]
+      }
+    },
+    "youtube_delete_video": {
+      "display_name": "Delete Video",
+      "description": "Permanently delete a YouTube video",
+      "endpoint_url": "https://www.googleapis.com/youtube/v3/videos",
+      "method": "DELETE",
+      "requires_credentials": true,
+      "parameter_mapping": {
+        "query": [
+          "id"
+        ]
+      },
+      "parameter_schema": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Video ID",
+            "description": "The YouTube video ID to delete",
+            "ui": {
+              "section": "basic",
+              "order": 1
+            }
+          }
+        }
+      },
+      "result_schema": {
+        "type": "object",
+        "properties": {}
+      },
+      "example_parameters": {
+        "id": "dQw4w9WgXcQ"
+      },
+      "ui_hints": {
+        "color": "#FF0000",
+        "icon": "trash-2",
+        "sections": {
+          "basic": {
+            "title": "Basic",
+            "collapsed": false,
+            "order": 1
+          }
+        },
+        "categories": [
+          "social_media"
+        ]
+      }
+    },
+    "youtube_set_thumbnail": {
+      "display_name": "Set Thumbnail",
+      "description": "Upload a custom thumbnail image for a YouTube video.",
+      "endpoint_url": "https://www.googleapis.com/upload/youtube/v3/thumbnails/set",
+      "method": "POST",
+      "requires_credentials": true,
+      "is_active": true,
+      "parameter_mapping": {
+        "file_source_param": "body_source_url",
+        "body_content_type_param": "content_type",
+        "query": [
+          "videoId"
+        ]
+      },
+      "parameter_schema": {
+        "type": "object",
+        "required": [
+          "videoId",
+          "body_source_url"
+        ],
+        "properties": {
+          "videoId": {
+            "type": "string",
+            "title": "Video ID",
+            "description": "The YouTube video ID to set the thumbnail for",
+            "ui": {
+              "section": "basic",
+              "order": 1
+            }
+          },
+          "body_source_url": {
+            "type": "string",
+            "format": "uri",
+            "title": "Thumbnail Image URL",
+            "description": "URL to the thumbnail image file (JPEG, PNG, GIF, BMP - max 2MB)",
+            "ui": {
+              "section": "basic",
+              "order": 2
+            }
+          },
+          "content_type": {
+            "type": "string",
+            "title": "Content Type",
+            "default": "image/jpeg",
+            "ui": {
+              "section": "options",
+              "order": 1
+            }
+          }
+        }
+      },
+      "result_schema": {
+        "type": "object",
+        "properties": {
+          "status_code": {
+            "type": "integer"
+          },
+          "response_body": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "default": {
+                      "type": "object"
+                    },
+                    "medium": {
+                      "type": "object"
+                    },
+                    "high": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "example_parameters": {
+        "videoId": "dQw4w9WgXcQ",
+        "body_source_url": "https://example.com/thumbnail.jpg"
+      },
+      "ui_hints": {
+        "color": "#FF0000",
+        "icon": "image",
+        "sections": {
+          "basic": {
+            "title": "Basic",
+            "collapsed": false,
+            "order": 1
+          },
+          "options": {
+            "title": "Options",
+            "collapsed": true,
+            "order": 2
+          }
+        },
+        "categories": [
+          "social_media"
+        ]
+      },
+      "queue": "transfer_jobs"
+    },
     "youtube_search": {
       "display_name": "Search YouTube",
       "description": "Search for videos, channels, or playlists on YouTube",
-      "service_type": "SOCIAL_MEDIA",
       "endpoint_url": "https://www.googleapis.com/youtube/v3/search",
       "method": "GET",
       "requires_credentials": true,
@@ -1221,598 +2086,9 @@
         ]
       }
     },
-    "youtube_list_channels": {
-      "display_name": "List My Channels",
-      "description": "Get channel details and statistics for the authenticated user's YouTube channels",
-      "service_type": "SOCIAL_MEDIA",
-      "endpoint_url": "https://www.googleapis.com/youtube/v3/channels",
-      "method": "GET",
-      "requires_credentials": true,
-      "parameter_mapping": {
-        "query": [
-          "part",
-          "mine"
-        ]
-      },
-      "parameter_schema": {
-        "type": "object",
-        "properties": {
-          "part": {
-            "type": "string",
-            "title": "Response Parts",
-            "default": "snippet,statistics,contentDetails",
-            "ui": {
-              "section": "options",
-              "order": 1
-            }
-          },
-          "mine": {
-            "type": "boolean",
-            "default": true,
-            "ui": {
-              "hidden": true
-            }
-          }
-        }
-      },
-      "result_schema": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "snippet": {
-                  "type": "object",
-                  "properties": {
-                    "title": {
-                      "type": "string"
-                    },
-                    "description": {
-                      "type": "string"
-                    },
-                    "customUrl": {
-                      "type": "string"
-                    },
-                    "thumbnails": {
-                      "type": "object"
-                    }
-                  }
-                },
-                "statistics": {
-                  "type": "object",
-                  "properties": {
-                    "viewCount": {
-                      "type": "string"
-                    },
-                    "subscriberCount": {
-                      "type": "string"
-                    },
-                    "videoCount": {
-                      "type": "string"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "example_parameters": {},
-      "ui_hints": {
-        "color": "#FF0000",
-        "icon": "tv",
-        "sections": {
-          "options": {
-            "title": "Options",
-            "collapsed": true,
-            "order": 1
-          }
-        },
-        "categories": [
-          "social_media"
-        ]
-      }
-    },
-    "youtube_list_playlists": {
-      "display_name": "List My Playlists",
-      "description": "Get playlists owned by the authenticated user's YouTube channel",
-      "service_type": "SOCIAL_MEDIA",
-      "endpoint_url": "https://www.googleapis.com/youtube/v3/playlists",
-      "method": "GET",
-      "requires_credentials": true,
-      "parameter_mapping": {
-        "query": [
-          "part",
-          "mine",
-          "maxResults",
-          "pageToken"
-        ]
-      },
-      "parameter_schema": {
-        "type": "object",
-        "properties": {
-          "maxResults": {
-            "type": "integer",
-            "title": "Max Results",
-            "description": "Number of playlists to return (1-50)",
-            "minimum": 1,
-            "maximum": 50,
-            "default": 25,
-            "ui": {
-              "section": "basic",
-              "order": 1
-            }
-          },
-          "pageToken": {
-            "type": "string",
-            "title": "Page Token",
-            "description": "Token for the next page of results",
-            "ui": {
-              "section": "options",
-              "order": 1
-            }
-          },
-          "part": {
-            "type": "string",
-            "default": "snippet,status,contentDetails",
-            "ui": {
-              "hidden": true
-            }
-          },
-          "mine": {
-            "type": "boolean",
-            "default": true,
-            "ui": {
-              "hidden": true
-            }
-          }
-        }
-      },
-      "result_schema": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "snippet": {
-                  "type": "object",
-                  "properties": {
-                    "title": {
-                      "type": "string"
-                    },
-                    "description": {
-                      "type": "string"
-                    },
-                    "publishedAt": {
-                      "type": "string"
-                    },
-                    "thumbnails": {
-                      "type": "object"
-                    }
-                  }
-                },
-                "status": {
-                  "type": "object",
-                  "properties": {
-                    "privacyStatus": {
-                      "type": "string"
-                    }
-                  }
-                },
-                "contentDetails": {
-                  "type": "object",
-                  "properties": {
-                    "itemCount": {
-                      "type": "integer"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "nextPageToken": {
-            "type": "string"
-          }
-        }
-      },
-      "output_view": {
-        "type": "table",
-        "source": "items",
-        "columns": [
-          "snippet.title",
-          "contentDetails.itemCount",
-          "status.privacyStatus"
-        ]
-      },
-      "example_parameters": {
-        "maxResults": 25
-      },
-      "ui_hints": {
-        "color": "#FF0000",
-        "icon": "list",
-        "sections": {
-          "basic": {
-            "title": "Basic",
-            "collapsed": false,
-            "order": 1
-          },
-          "options": {
-            "title": "Options",
-            "collapsed": true,
-            "order": 2
-          }
-        },
-        "categories": [
-          "social_media"
-        ]
-      }
-    },
-    "youtube_update_video": {
-      "display_name": "Update Video",
-      "description": "Update the title, description, tags, or privacy status of an existing YouTube video",
-      "service_type": "SOCIAL_MEDIA",
-      "endpoint_url": "https://www.googleapis.com/youtube/v3/videos",
-      "method": "PUT",
-      "requires_credentials": true,
-      "parameter_mapping": {
-        "query": [
-          "part"
-        ]
-      },
-      "request_body_template": {
-        "id": "{{ parameters.video_id }}",
-        "snippet": {
-          "title": "{{ parameters.title }}",
-          "description": "{{ parameters.description }}",
-          "tags": "{{ parameters.tags }}",
-          "categoryId": "{{ parameters.categoryId }}"
-        },
-        "status": {
-          "privacyStatus": "{{ parameters.privacyStatus }}"
-        }
-      },
-      "parameter_schema": {
-        "type": "object",
-        "required": [
-          "video_id",
-          "title"
-        ],
-        "properties": {
-          "video_id": {
-            "type": "string",
-            "title": "Video ID",
-            "description": "The YouTube video ID to update",
-            "ui": {
-              "section": "basic",
-              "order": 1
-            }
-          },
-          "title": {
-            "type": "string",
-            "title": "Video Title",
-            "description": "Updated video title (max 100 characters)",
-            "maxLength": 100,
-            "ui": {
-              "section": "basic",
-              "order": 2
-            }
-          },
-          "description": {
-            "type": "string",
-            "title": "Description",
-            "description": "Updated video description",
-            "ui": {
-              "section": "basic",
-              "order": 3,
-              "widget": "textarea"
-            }
-          },
-          "tags": {
-            "type": "array",
-            "title": "Tags",
-            "description": "Updated tags for the video",
-            "items": {
-              "type": "string"
-            },
-            "ui": {
-              "section": "options",
-              "order": 1,
-              "widget": "tags"
-            }
-          },
-          "categoryId": {
-            "type": "string",
-            "title": "Category",
-            "description": "YouTube video category.",
-            "enum": [
-              "1",
-              "2",
-              "10",
-              "15",
-              "17",
-              "19",
-              "20",
-              "22",
-              "23",
-              "24",
-              "25",
-              "26",
-              "27",
-              "28",
-              "29"
-            ],
-            "enumNames": [
-              "Film & Animation",
-              "Autos & Vehicles",
-              "Music",
-              "Pets & Animals",
-              "Sports",
-              "Travel & Events",
-              "Gaming",
-              "People & Blogs",
-              "Comedy",
-              "Entertainment",
-              "News & Politics",
-              "Howto & Style",
-              "Education",
-              "Science & Technology",
-              "Nonprofits & Activism"
-            ],
-            "default": "22",
-            "ui": {
-              "section": "options",
-              "order": 2
-            }
-          },
-          "privacyStatus": {
-            "type": "string",
-            "title": "Privacy Status",
-            "enum": [
-              "public",
-              "unlisted",
-              "private"
-            ],
-            "enumNames": [
-              "Public",
-              "Unlisted",
-              "Private"
-            ],
-            "ui": {
-              "section": "basic",
-              "order": 4
-            }
-          },
-          "part": {
-            "type": "string",
-            "default": "snippet,status",
-            "ui": {
-              "hidden": true
-            }
-          }
-        }
-      },
-      "result_schema": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "snippet": {
-            "type": "object",
-            "properties": {
-              "title": {
-                "type": "string"
-              },
-              "description": {
-                "type": "string"
-              }
-            }
-          },
-          "status": {
-            "type": "object",
-            "properties": {
-              "privacyStatus": {
-                "type": "string"
-              }
-            }
-          }
-        }
-      },
-      "example_parameters": {
-        "video_id": "dQw4w9WgXcQ",
-        "title": "Updated Video Title",
-        "description": "Updated description for this video."
-      },
-      "ui_hints": {
-        "color": "#FF0000",
-        "icon": "edit",
-        "sections": {
-          "basic": {
-            "title": "Basic",
-            "collapsed": false,
-            "order": 1
-          },
-          "options": {
-            "title": "Options",
-            "collapsed": true,
-            "order": 2
-          }
-        },
-        "categories": [
-          "social_media"
-        ]
-      }
-    },
-    "youtube_delete_video": {
-      "display_name": "Delete Video",
-      "description": "Permanently delete a YouTube video",
-      "service_type": "SOCIAL_MEDIA",
-      "endpoint_url": "https://www.googleapis.com/youtube/v3/videos",
-      "method": "DELETE",
-      "requires_credentials": true,
-      "parameter_mapping": {
-        "query": [
-          "id"
-        ]
-      },
-      "parameter_schema": {
-        "type": "object",
-        "required": [
-          "id"
-        ],
-        "properties": {
-          "id": {
-            "type": "string",
-            "title": "Video ID",
-            "description": "The YouTube video ID to delete",
-            "ui": {
-              "section": "basic",
-              "order": 1
-            }
-          }
-        }
-      },
-      "result_schema": {
-        "type": "object",
-        "properties": {}
-      },
-      "example_parameters": {
-        "id": "dQw4w9WgXcQ"
-      },
-      "ui_hints": {
-        "color": "#FF0000",
-        "icon": "trash-2",
-        "sections": {
-          "basic": {
-            "title": "Basic",
-            "collapsed": false,
-            "order": 1
-          }
-        },
-        "categories": [
-          "social_media"
-        ]
-      }
-    },
-    "youtube_create_playlist": {
-      "display_name": "Create Playlist",
-      "description": "Create a new playlist on the authenticated user's YouTube channel",
-      "service_type": "SOCIAL_MEDIA",
-      "endpoint_url": "https://www.googleapis.com/youtube/v3/playlists",
-      "method": "POST",
-      "requires_credentials": true,
-      "parameter_mapping": {
-        "query": [
-          "part"
-        ]
-      },
-      "request_body_template": {
-        "snippet": {
-          "title": "{{ parameters.title }}",
-          "description": "{{ parameters.description }}"
-        },
-        "status": {
-          "privacyStatus": "{{ parameters.privacyStatus }}"
-        }
-      },
-      "parameter_schema": {
-        "type": "object",
-        "required": [
-          "title"
-        ],
-        "properties": {
-          "title": {
-            "type": "string",
-            "title": "Playlist Title",
-            "description": "Name of the playlist",
-            "ui": {
-              "section": "basic",
-              "order": 1
-            }
-          },
-          "description": {
-            "type": "string",
-            "title": "Description",
-            "description": "Playlist description",
-            "ui": {
-              "section": "basic",
-              "order": 2,
-              "widget": "textarea"
-            }
-          },
-          "privacyStatus": {
-            "type": "string",
-            "title": "Privacy Status",
-            "enum": [
-              "public",
-              "unlisted",
-              "private"
-            ],
-            "default": "private",
-            "ui": {
-              "section": "basic",
-              "order": 3
-            }
-          },
-          "part": {
-            "type": "string",
-            "default": "snippet,status",
-            "ui": {
-              "hidden": true
-            }
-          }
-        }
-      },
-      "result_schema": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "snippet": {
-            "type": "object",
-            "properties": {
-              "title": {
-                "type": "string"
-              }
-            }
-          }
-        }
-      },
-      "example_parameters": {
-        "title": "My Playlist",
-        "description": "A collection of my favorite videos.",
-        "privacyStatus": "private"
-      },
-      "ui_hints": {
-        "color": "#FF0000",
-        "icon": "plus-circle",
-        "sections": {
-          "basic": {
-            "title": "Basic",
-            "collapsed": false,
-            "order": 1
-          }
-        },
-        "categories": [
-          "social_media"
-        ]
-      }
-    },
     "youtube_add_to_playlist": {
       "display_name": "Add to Playlist",
       "description": "Add a video to an existing YouTube playlist",
-      "service_type": "SOCIAL_MEDIA",
       "endpoint_url": "https://www.googleapis.com/youtube/v3/playlistItems",
       "method": "POST",
       "requires_credentials": true,
@@ -1908,7 +2184,6 @@
     "youtube_remove_from_playlist": {
       "display_name": "Remove from Playlist",
       "description": "Remove an item from a YouTube playlist by its playlist item ID",
-      "service_type": "SOCIAL_MEDIA",
       "endpoint_url": "https://www.googleapis.com/youtube/v3/playlistItems",
       "method": "DELETE",
       "requires_credentials": true,
@@ -1956,299 +2231,9 @@
         ]
       }
     },
-    "youtube_list_comments": {
-      "display_name": "List Video Comments",
-      "description": "Retrieve comment threads on a YouTube video",
-      "service_type": "SOCIAL_MEDIA",
-      "endpoint_url": "https://www.googleapis.com/youtube/v3/commentThreads",
-      "method": "GET",
-      "requires_credentials": true,
-      "parameter_mapping": {
-        "query": [
-          "videoId",
-          "part",
-          "maxResults",
-          "pageToken",
-          "order"
-        ]
-      },
-      "parameter_schema": {
-        "type": "object",
-        "required": [
-          "videoId"
-        ],
-        "properties": {
-          "videoId": {
-            "type": "string",
-            "title": "Video ID",
-            "description": "The YouTube video ID to get comments for",
-            "ui": {
-              "section": "basic",
-              "order": 1
-            }
-          },
-          "maxResults": {
-            "type": "integer",
-            "title": "Max Results",
-            "description": "Number of comment threads to return (1-100)",
-            "minimum": 1,
-            "maximum": 100,
-            "default": 20,
-            "ui": {
-              "section": "basic",
-              "order": 2
-            }
-          },
-          "order": {
-            "type": "string",
-            "title": "Sort Order",
-            "enum": [
-              "time",
-              "relevance"
-            ],
-            "enumNames": [
-              "Time",
-              "Relevance"
-            ],
-            "default": "time",
-            "ui": {
-              "section": "basic",
-              "order": 3
-            }
-          },
-          "pageToken": {
-            "type": "string",
-            "title": "Page Token",
-            "description": "Token for the next page of results",
-            "ui": {
-              "section": "options",
-              "order": 1
-            }
-          },
-          "part": {
-            "type": "string",
-            "default": "snippet,replies",
-            "ui": {
-              "hidden": true
-            }
-          }
-        }
-      },
-      "result_schema": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "snippet": {
-                  "type": "object",
-                  "properties": {
-                    "videoId": {
-                      "type": "string"
-                    },
-                    "totalReplyCount": {
-                      "type": "integer"
-                    },
-                    "topLevelComment": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "string"
-                        },
-                        "snippet": {
-                          "type": "object",
-                          "properties": {
-                            "authorDisplayName": {
-                              "type": "string"
-                            },
-                            "authorProfileImageUrl": {
-                              "type": "string"
-                            },
-                            "textDisplay": {
-                              "type": "string"
-                            },
-                            "textOriginal": {
-                              "type": "string"
-                            },
-                            "likeCount": {
-                              "type": "integer"
-                            },
-                            "publishedAt": {
-                              "type": "string"
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                },
-                "replies": {
-                  "type": "object",
-                  "properties": {
-                    "comments": {
-                      "type": "array"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "nextPageToken": {
-            "type": "string"
-          }
-        }
-      },
-      "output_view": {
-        "type": "list",
-        "source": "items"
-      },
-      "example_parameters": {
-        "videoId": "dQw4w9WgXcQ",
-        "maxResults": 20
-      },
-      "ui_hints": {
-        "color": "#FF0000",
-        "icon": "message-circle",
-        "sections": {
-          "basic": {
-            "title": "Basic",
-            "collapsed": false,
-            "order": 1
-          },
-          "options": {
-            "title": "Options",
-            "collapsed": true,
-            "order": 2
-          }
-        },
-        "categories": [
-          "social_media"
-        ]
-      }
-    },
-    "youtube_post_comment": {
-      "display_name": "Post Comment",
-      "description": "Post a new top-level comment on a YouTube video",
-      "service_type": "SOCIAL_MEDIA",
-      "endpoint_url": "https://www.googleapis.com/youtube/v3/commentThreads",
-      "method": "POST",
-      "requires_credentials": true,
-      "parameter_mapping": {
-        "query": [
-          "part"
-        ]
-      },
-      "request_body_template": {
-        "snippet": {
-          "videoId": "{{ parameters.videoId }}",
-          "topLevelComment": {
-            "snippet": {
-              "textOriginal": "{{ parameters.text }}"
-            }
-          }
-        }
-      },
-      "parameter_schema": {
-        "type": "object",
-        "required": [
-          "videoId",
-          "text"
-        ],
-        "properties": {
-          "videoId": {
-            "type": "string",
-            "title": "Video ID",
-            "description": "The YouTube video ID to comment on",
-            "ui": {
-              "section": "basic",
-              "order": 1
-            }
-          },
-          "text": {
-            "type": "string",
-            "title": "Comment Text",
-            "description": "The text of the comment to post",
-            "ui": {
-              "section": "basic",
-              "order": 2,
-              "widget": "textarea"
-            }
-          },
-          "part": {
-            "type": "string",
-            "default": "snippet",
-            "ui": {
-              "hidden": true
-            }
-          }
-        }
-      },
-      "result_schema": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "snippet": {
-            "type": "object",
-            "properties": {
-              "videoId": {
-                "type": "string"
-              },
-              "topLevelComment": {
-                "type": "object",
-                "properties": {
-                  "id": {
-                    "type": "string"
-                  },
-                  "snippet": {
-                    "type": "object",
-                    "properties": {
-                      "textDisplay": {
-                        "type": "string"
-                      },
-                      "authorDisplayName": {
-                        "type": "string"
-                      },
-                      "publishedAt": {
-                        "type": "string"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "example_parameters": {
-        "videoId": "dQw4w9WgXcQ",
-        "text": "Great video! Thanks for sharing."
-      },
-      "ui_hints": {
-        "color": "#FF0000",
-        "icon": "message-square",
-        "sections": {
-          "basic": {
-            "title": "Basic",
-            "collapsed": false,
-            "order": 1
-          }
-        },
-        "categories": [
-          "social_media"
-        ]
-      }
-    },
     "youtube_reply_to_comment": {
       "display_name": "Reply to Comment",
       "description": "Post a reply to an existing YouTube comment",
-      "service_type": "SOCIAL_MEDIA",
       "endpoint_url": "https://www.googleapis.com/youtube/v3/comments",
       "method": "POST",
       "requires_credentials": true,

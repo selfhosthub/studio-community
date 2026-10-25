@@ -1,6 +1,6 @@
 # Core Provider
 
-Built-in workflow utilities for control flow, data transformation, HTTP requests, and human-in-the-loop steps.
+Built-in workflow utilities for control flow, data transformation, HTTP requests, and human-in-the-loop nodes.
 
 ## How It Works
 
@@ -28,7 +28,7 @@ Create or modify fields with static values or expressions.
 
 **Field Types:** `string`, `number`, `boolean`, `array`, `object`
 
-Use expressions (`is_expression: true`) to reference previous step outputs: `{{ step1.result }}`
+Use expressions (`is_expression: true`) to reference previous node outputs: `{{ step1.result }}`
 
 ### Call Webhook
 
@@ -119,15 +119,15 @@ Repeatedly call an API endpoint until it returns a success status and an optiona
 
 ### Data Pipeline
 
-**Use case:** Transform data between steps
+**Use case:** Transform data between nodes
 
 ```
 Trigger: Webhook
   |
-Step 1: Set Fields
+Node 1: Set Fields
   - Extract and reshape incoming data
   |
-Step 2: HTTP Request
+Node 2: HTTP Request
   - Forward transformed data to external API
 ```
 
@@ -136,12 +136,12 @@ Step 2: HTTP Request
 **Use case:** Require human sign-off before proceeding
 
 ```
-Step 1: Generate report
+Node 1: Generate report
   |
-Step 2: Wait for Approval
+Node 2: Wait for Approval
   - Message: "Review the generated report before publishing"
   |
-Step 3: Publish report
+Node 3: Publish report
 ```
 
 ### Async Job Polling
@@ -149,22 +149,22 @@ Step 3: Publish report
 **Use case:** Wait for an external job to complete
 
 ```
-Step 1: Start external job (HTTP Request)
+Node 1: Start external job (HTTP Request)
   |
-Step 2: Poll Service
+Node 2: Poll Service
   - URL: {{ step1.status_url }}
   - Interval: 10s
   - Success Condition: status == "complete"
   |
-Step 3: Process results
+Node 3: Process results
 ```
 
 ---
 
 ## Tips
 
-1. **Set Fields** is the most versatile step - use it to restructure data between any two steps
+1. **Set Fields** is the most versatile node - use it to restructure data between any two nodes
 2. **Expressions** reference previous outputs with `{{ step_name.field }}` syntax
 3. **Poll Service** is ideal for async APIs that return a job ID and status URL
-4. **Approval** steps pause indefinitely until a human acts - set timeouts for time-sensitive flows
-5. **Log** steps are free and useful for debugging - add them liberally during development
+4. **Approval** nodes pause indefinitely until a human acts - set timeouts for time-sensitive flows
+5. **Log** nodes are free and useful for debugging - add them liberally during development

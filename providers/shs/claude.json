@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/selfhosthub/studio-community/main/schemas/provider.schema.json",
   "slug": "shs/claude",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "name": "Claude",
   "description": "Anthropic's Claude AI models for chat, analysis, and tool use",
   "provider_type": "API",
@@ -43,7 +43,6 @@
     "claude_messages": {
       "display_name": "Chat (Messages API)",
       "description": "Generate responses using Claude models. Supports conversation history, system prompts, vision, and tool use.",
-      "service_type": "AI",
       "path": "/messages",
       "method": "POST",
       "requires_credentials": true,
@@ -421,7 +420,6 @@
     "claude_messages_vision": {
       "display_name": "Vision Analysis",
       "description": "Analyze images with Claude. Send images as base64 or URLs for visual understanding tasks.",
-      "service_type": "AI",
       "path": "/messages",
       "method": "POST",
       "requires_credentials": true,

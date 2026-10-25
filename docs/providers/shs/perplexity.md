@@ -98,12 +98,12 @@ The `citations` array contains URLs referenced by bracketed numbers in the respo
 ```
 Trigger: Manual
   ↓
-Step 1: Perplexity Chat (Sonar Pro)
+Node 1: Perplexity Chat (Sonar Pro)
   - Model: sonar-pro
   - Messages: [system: "Research assistant", user: "{{ question }}"]
   - Search Recency: week
   ↓
-Step 2: Format results with citations
+Node 2: Format results with citations
 ```
 
 ### Competitive Intelligence
@@ -113,11 +113,11 @@ Step 2: Format results with citations
 ```
 Trigger: Manual
   ↓
-Step 1: Perplexity Chat (Sonar Pro) - Company overview
-Step 2: Perplexity Chat (Sonar Pro) - Competitor analysis
-Step 3: Perplexity Chat (Sonar) - Market trends
+Node 1: Perplexity Chat (Sonar Pro) - Company overview
+Node 2: Perplexity Chat (Sonar Pro) - Competitor analysis
+Node 3: Perplexity Chat (Sonar) - Market trends
   ↓ (parallel research, fan-in)
-Step 4: Claude - Synthesize into intelligence brief
+Node 4: Claude - Synthesize into intelligence brief
 ```
 
 ### Fact-Checking Pipeline
@@ -127,11 +127,11 @@ Step 4: Claude - Synthesize into intelligence brief
 ```
 Trigger: Manual
   ↓
-Step 1: Perplexity Chat (Sonar Pro)
+Node 1: Perplexity Chat (Sonar Pro)
   - System: "Verify this claim. Cite sources for and against."
   - Search Recency: month
   ↓
-Step 2: Claude - Summarize verdict with confidence score
+Node 2: Claude - Summarize verdict with confidence score
 ```
 
 ---

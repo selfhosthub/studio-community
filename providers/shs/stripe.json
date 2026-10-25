@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/selfhosthub/studio-community/main/schemas/provider.schema.json",
   "slug": "shs/stripe",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": "Stripe",
   "description": "Payment processing with customers, charges, and subscriptions",
   "provider_type": "API",
@@ -42,181 +42,9 @@
   },
   "form_array_style": "brackets",
   "services": {
-    "stripe_list_customers": {
-      "display_name": "List Customers",
-      "description": "Retrieve a list of customers. Supports filtering, pagination, and searching by email.",
-      "service_type": "PRODUCTIVITY",
-      "endpoint_url": "https://api.stripe.com/v1",
-      "path": "/customers",
-      "method": "GET",
-      "requires_credentials": true,
-      "parameter_mapping": {
-        "header": [
-          "secret_key"
-        ],
-        "query": [
-          "email",
-          "limit",
-          "starting_after",
-          "ending_before",
-          "created"
-        ]
-      },
-      "parameter_schema": {
-        "type": "object",
-        "required": [
-          "secret_key"
-        ],
-        "properties": {
-          "secret_key": {
-            "type": "string",
-            "title": "Secret Key",
-            "description": "Your Stripe secret API key (starts with sk_)",
-            "x-ui-hints": {
-              "format": "credential_field"
-            },
-            "ui": {
-              "section": "Main",
-              "order": 1
-            }
-          },
-          "email": {
-            "type": "string",
-            "title": "Email Filter",
-            "description": "Filter customers by email address",
-            "format": "email",
-            "ui": {
-              "section": "Main",
-              "order": 2
-            }
-          },
-          "limit": {
-            "type": "integer",
-            "title": "Limit",
-            "description": "Number of customers to return (1-100)",
-            "minimum": 1,
-            "maximum": 100,
-            "default": 10,
-            "ui": {
-              "section": "Main",
-              "order": 3
-            }
-          },
-          "starting_after": {
-            "type": "string",
-            "title": "Starting After",
-            "description": "Cursor for pagination - customer ID to start after",
-            "ui": {
-              "section": "Advanced",
-              "order": 1,
-              "collapsed": true
-            }
-          },
-          "ending_before": {
-            "type": "string",
-            "title": "Ending Before",
-            "description": "Cursor for pagination - customer ID to end before",
-            "ui": {
-              "section": "Advanced",
-              "order": 2,
-              "collapsed": true
-            }
-          },
-          "created": {
-            "type": "object",
-            "title": "Created Filter",
-            "description": "Filter by creation date (e.g., {\"gte\": 1609459200} for after Jan 1, 2021)",
-            "x-ui-hints": {
-              "format": "json-editor"
-            },
-            "ui": {
-              "section": "Advanced",
-              "order": 3,
-              "collapsed": true
-            }
-          }
-        }
-      },
-      "result_schema": {
-        "type": "object",
-        "properties": {
-          "object": {
-            "type": "string",
-            "enum": [
-              "list"
-            ]
-          },
-          "data": {
-            "type": "array",
-            "description": "Array of Customer objects",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "description": "Customer ID"
-                },
-                "email": {
-                  "type": "string",
-                  "description": "Customer email"
-                },
-                "name": {
-                  "type": "string",
-                  "description": "Customer name"
-                },
-                "created": {
-                  "type": "integer",
-                  "description": "Time created (Unix timestamp)"
-                }
-              }
-            }
-          },
-          "has_more": {
-            "type": "boolean",
-            "description": "Whether there are more results"
-          },
-          "url": {
-            "type": "string",
-            "description": "The URL for accessing this list"
-          }
-        }
-      },
-      "output_view": {
-        "type": "table",
-        "source": "data",
-        "columns": [
-          {
-            "key": "id",
-            "label": "Customer ID"
-          },
-          {
-            "key": "email",
-            "label": "Email"
-          },
-          {
-            "key": "name",
-            "label": "Name"
-          },
-          {
-            "key": "created",
-            "label": "Created"
-          }
-        ]
-      },
-      "example_parameters": {
-        "secret_key": "sk_test_abc123",
-        "limit": 10
-      },
-      "ui_hints": {
-        "categories": [
-          "productivity"
-        ]
-      }
-    },
     "stripe_create_customer": {
       "display_name": "Create Customer",
       "description": "Create a new customer in Stripe. Store email, name, payment methods, and metadata for future charges.",
-      "service_type": "PRODUCTIVITY",
       "endpoint_url": "https://api.stripe.com/v1",
       "path": "/customers",
       "method": "POST",
@@ -423,309 +251,9 @@
         ]
       }
     },
-    "stripe_get_customer": {
-      "display_name": "Get Customer",
-      "description": "Retrieve a customer by ID. Returns all customer details including payment methods and metadata.",
-      "service_type": "PRODUCTIVITY",
-      "endpoint_url": "https://api.stripe.com/v1",
-      "path": "/customers/{customer_id}",
-      "method": "GET",
-      "requires_credentials": true,
-      "parameter_mapping": {
-        "header": [
-          "secret_key"
-        ],
-        "path": [
-          "customer_id"
-        ]
-      },
-      "parameter_schema": {
-        "type": "object",
-        "required": [
-          "secret_key",
-          "customer_id"
-        ],
-        "properties": {
-          "secret_key": {
-            "type": "string",
-            "title": "Secret Key",
-            "description": "Your Stripe secret API key",
-            "x-ui-hints": {
-              "format": "credential_field"
-            },
-            "ui": {
-              "section": "Main",
-              "order": 1
-            }
-          },
-          "customer_id": {
-            "type": "string",
-            "title": "Customer ID",
-            "description": "The ID of the customer to retrieve (starts with cus_)",
-            "examples": [
-              "cus_ABC123"
-            ],
-            "ui": {
-              "section": "Main",
-              "order": 2
-            }
-          }
-        }
-      },
-      "result_schema": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "object": {
-            "type": "string",
-            "enum": [
-              "customer"
-            ]
-          },
-          "email": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "phone": {
-            "type": "string"
-          },
-          "address": {
-            "type": "object"
-          },
-          "metadata": {
-            "type": "object"
-          },
-          "created": {
-            "type": "integer"
-          }
-        }
-      },
-      "output_view": {
-        "type": "key_value",
-        "fields": [
-          {
-            "key": "id",
-            "label": "Customer ID"
-          },
-          {
-            "key": "email",
-            "label": "Email"
-          },
-          {
-            "key": "name",
-            "label": "Name"
-          },
-          {
-            "key": "phone",
-            "label": "Phone"
-          },
-          {
-            "key": "created",
-            "label": "Created"
-          }
-        ]
-      },
-      "example_parameters": {
-        "secret_key": "sk_test_abc123",
-        "customer_id": "cus_ABC123"
-      },
-      "ui_hints": {
-        "categories": [
-          "productivity"
-        ]
-      }
-    },
-    "stripe_list_payment_intents": {
-      "display_name": "List Payment Intents",
-      "description": "Retrieve a list of payment intents. Track payment status, amounts, and customer associations.",
-      "service_type": "PRODUCTIVITY",
-      "endpoint_url": "https://api.stripe.com/v1",
-      "path": "/payment_intents",
-      "method": "GET",
-      "requires_credentials": true,
-      "parameter_mapping": {
-        "header": [
-          "secret_key"
-        ],
-        "query": [
-          "customer",
-          "limit",
-          "starting_after",
-          "ending_before",
-          "created"
-        ]
-      },
-      "parameter_schema": {
-        "type": "object",
-        "required": [
-          "secret_key"
-        ],
-        "properties": {
-          "secret_key": {
-            "type": "string",
-            "title": "Secret Key",
-            "description": "Your Stripe secret API key",
-            "x-ui-hints": {
-              "format": "credential_field"
-            },
-            "ui": {
-              "section": "Main",
-              "order": 1
-            }
-          },
-          "customer": {
-            "type": "string",
-            "title": "Customer ID",
-            "description": "Filter by customer ID",
-            "examples": [
-              "cus_ABC123"
-            ],
-            "ui": {
-              "section": "Main",
-              "order": 2
-            }
-          },
-          "limit": {
-            "type": "integer",
-            "title": "Limit",
-            "description": "Number of payment intents to return (1-100)",
-            "minimum": 1,
-            "maximum": 100,
-            "default": 10,
-            "ui": {
-              "section": "Main",
-              "order": 3
-            }
-          },
-          "starting_after": {
-            "type": "string",
-            "title": "Starting After",
-            "description": "Cursor for pagination",
-            "ui": {
-              "section": "Advanced",
-              "order": 1,
-              "collapsed": true
-            }
-          },
-          "ending_before": {
-            "type": "string",
-            "title": "Ending Before",
-            "description": "Cursor for pagination",
-            "ui": {
-              "section": "Advanced",
-              "order": 2,
-              "collapsed": true
-            }
-          },
-          "created": {
-            "type": "object",
-            "title": "Created Filter",
-            "description": "Filter by creation date",
-            "x-ui-hints": {
-              "format": "json-editor"
-            },
-            "ui": {
-              "section": "Advanced",
-              "order": 3,
-              "collapsed": true
-            }
-          }
-        }
-      },
-      "result_schema": {
-        "type": "object",
-        "properties": {
-          "object": {
-            "type": "string",
-            "enum": [
-              "list"
-            ]
-          },
-          "data": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "amount": {
-                  "type": "integer",
-                  "description": "Amount in cents"
-                },
-                "currency": {
-                  "type": "string"
-                },
-                "status": {
-                  "type": "string",
-                  "enum": [
-                    "requires_payment_method",
-                    "requires_confirmation",
-                    "requires_action",
-                    "processing",
-                    "requires_capture",
-                    "canceled",
-                    "succeeded"
-                  ]
-                },
-                "customer": {
-                  "type": "string"
-                },
-                "created": {
-                  "type": "integer"
-                }
-              }
-            }
-          },
-          "has_more": {
-            "type": "boolean"
-          }
-        }
-      },
-      "output_view": {
-        "type": "table",
-        "source": "data",
-        "columns": [
-          {
-            "key": "id",
-            "label": "Payment Intent ID"
-          },
-          {
-            "key": "amount",
-            "label": "Amount (cents)"
-          },
-          {
-            "key": "currency",
-            "label": "Currency"
-          },
-          {
-            "key": "status",
-            "label": "Status"
-          },
-          {
-            "key": "customer",
-            "label": "Customer"
-          }
-        ]
-      },
-      "example_parameters": {
-        "secret_key": "sk_test_abc123",
-        "limit": 10
-      },
-      "ui_hints": {
-        "categories": [
-          "productivity"
-        ]
-      }
-    },
     "stripe_create_payment_intent": {
       "display_name": "Create Payment Intent",
       "description": "Create a payment intent to collect payment from a customer. Supports one-time and recurring payments.",
-      "service_type": "PRODUCTIVITY",
       "endpoint_url": "https://api.stripe.com/v1",
       "path": "/payment_intents",
       "method": "POST",
@@ -956,7 +484,6 @@
     "stripe_create_checkout_session": {
       "display_name": "Create Checkout Session",
       "description": "Create a Stripe Checkout session for hosted payment page. Perfect for one-time purchases and subscriptions.",
-      "service_type": "PRODUCTIVITY",
       "endpoint_url": "https://api.stripe.com/v1",
       "path": "/checkout/sessions",
       "method": "POST",
@@ -1280,10 +807,476 @@
         ]
       }
     },
+    "stripe_get_customer": {
+      "display_name": "Get Customer",
+      "description": "Retrieve a customer by ID. Returns all customer details including payment methods and metadata.",
+      "endpoint_url": "https://api.stripe.com/v1",
+      "path": "/customers/{customer_id}",
+      "method": "GET",
+      "requires_credentials": true,
+      "parameter_mapping": {
+        "header": [
+          "secret_key"
+        ],
+        "path": [
+          "customer_id"
+        ]
+      },
+      "parameter_schema": {
+        "type": "object",
+        "required": [
+          "secret_key",
+          "customer_id"
+        ],
+        "properties": {
+          "secret_key": {
+            "type": "string",
+            "title": "Secret Key",
+            "description": "Your Stripe secret API key",
+            "x-ui-hints": {
+              "format": "credential_field"
+            },
+            "ui": {
+              "section": "Main",
+              "order": 1
+            }
+          },
+          "customer_id": {
+            "type": "string",
+            "title": "Customer ID",
+            "description": "The ID of the customer to retrieve (starts with cus_)",
+            "examples": [
+              "cus_ABC123"
+            ],
+            "ui": {
+              "section": "Main",
+              "order": 2
+            }
+          }
+        }
+      },
+      "result_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "object": {
+            "type": "string",
+            "enum": [
+              "customer"
+            ]
+          },
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "address": {
+            "type": "object"
+          },
+          "metadata": {
+            "type": "object"
+          },
+          "created": {
+            "type": "integer"
+          }
+        }
+      },
+      "output_view": {
+        "type": "key_value",
+        "fields": [
+          {
+            "key": "id",
+            "label": "Customer ID"
+          },
+          {
+            "key": "email",
+            "label": "Email"
+          },
+          {
+            "key": "name",
+            "label": "Name"
+          },
+          {
+            "key": "phone",
+            "label": "Phone"
+          },
+          {
+            "key": "created",
+            "label": "Created"
+          }
+        ]
+      },
+      "example_parameters": {
+        "secret_key": "sk_test_abc123",
+        "customer_id": "cus_ABC123"
+      },
+      "ui_hints": {
+        "categories": [
+          "productivity"
+        ]
+      }
+    },
+    "stripe_list_customers": {
+      "display_name": "List Customers",
+      "description": "Retrieve a list of customers. Supports filtering, pagination, and searching by email.",
+      "endpoint_url": "https://api.stripe.com/v1",
+      "path": "/customers",
+      "method": "GET",
+      "requires_credentials": true,
+      "parameter_mapping": {
+        "header": [
+          "secret_key"
+        ],
+        "query": [
+          "email",
+          "limit",
+          "starting_after",
+          "ending_before",
+          "created"
+        ]
+      },
+      "parameter_schema": {
+        "type": "object",
+        "required": [
+          "secret_key"
+        ],
+        "properties": {
+          "secret_key": {
+            "type": "string",
+            "title": "Secret Key",
+            "description": "Your Stripe secret API key (starts with sk_)",
+            "x-ui-hints": {
+              "format": "credential_field"
+            },
+            "ui": {
+              "section": "Main",
+              "order": 1
+            }
+          },
+          "email": {
+            "type": "string",
+            "title": "Email Filter",
+            "description": "Filter customers by email address",
+            "format": "email",
+            "ui": {
+              "section": "Main",
+              "order": 2
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit",
+            "description": "Number of customers to return (1-100)",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10,
+            "ui": {
+              "section": "Main",
+              "order": 3
+            }
+          },
+          "starting_after": {
+            "type": "string",
+            "title": "Starting After",
+            "description": "Cursor for pagination - customer ID to start after",
+            "ui": {
+              "section": "Advanced",
+              "order": 1,
+              "collapsed": true
+            }
+          },
+          "ending_before": {
+            "type": "string",
+            "title": "Ending Before",
+            "description": "Cursor for pagination - customer ID to end before",
+            "ui": {
+              "section": "Advanced",
+              "order": 2,
+              "collapsed": true
+            }
+          },
+          "created": {
+            "type": "object",
+            "title": "Created Filter",
+            "description": "Filter by creation date (e.g., {\"gte\": 1609459200} for after Jan 1, 2021)",
+            "x-ui-hints": {
+              "format": "json-editor"
+            },
+            "ui": {
+              "section": "Advanced",
+              "order": 3,
+              "collapsed": true
+            }
+          }
+        }
+      },
+      "result_schema": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "enum": [
+              "list"
+            ]
+          },
+          "data": {
+            "type": "array",
+            "description": "Array of Customer objects",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Customer ID"
+                },
+                "email": {
+                  "type": "string",
+                  "description": "Customer email"
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Customer name"
+                },
+                "created": {
+                  "type": "integer",
+                  "description": "Time created (Unix timestamp)"
+                }
+              }
+            }
+          },
+          "has_more": {
+            "type": "boolean",
+            "description": "Whether there are more results"
+          },
+          "url": {
+            "type": "string",
+            "description": "The URL for accessing this list"
+          }
+        }
+      },
+      "output_view": {
+        "type": "table",
+        "source": "data",
+        "columns": [
+          {
+            "key": "id",
+            "label": "Customer ID"
+          },
+          {
+            "key": "email",
+            "label": "Email"
+          },
+          {
+            "key": "name",
+            "label": "Name"
+          },
+          {
+            "key": "created",
+            "label": "Created"
+          }
+        ]
+      },
+      "example_parameters": {
+        "secret_key": "sk_test_abc123",
+        "limit": 10
+      },
+      "ui_hints": {
+        "categories": [
+          "productivity"
+        ]
+      }
+    },
+    "stripe_list_payment_intents": {
+      "display_name": "List Payment Intents",
+      "description": "Retrieve a list of payment intents. Track payment status, amounts, and customer associations.",
+      "endpoint_url": "https://api.stripe.com/v1",
+      "path": "/payment_intents",
+      "method": "GET",
+      "requires_credentials": true,
+      "parameter_mapping": {
+        "header": [
+          "secret_key"
+        ],
+        "query": [
+          "customer",
+          "limit",
+          "starting_after",
+          "ending_before",
+          "created"
+        ]
+      },
+      "parameter_schema": {
+        "type": "object",
+        "required": [
+          "secret_key"
+        ],
+        "properties": {
+          "secret_key": {
+            "type": "string",
+            "title": "Secret Key",
+            "description": "Your Stripe secret API key",
+            "x-ui-hints": {
+              "format": "credential_field"
+            },
+            "ui": {
+              "section": "Main",
+              "order": 1
+            }
+          },
+          "customer": {
+            "type": "string",
+            "title": "Customer ID",
+            "description": "Filter by customer ID",
+            "examples": [
+              "cus_ABC123"
+            ],
+            "ui": {
+              "section": "Main",
+              "order": 2
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit",
+            "description": "Number of payment intents to return (1-100)",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10,
+            "ui": {
+              "section": "Main",
+              "order": 3
+            }
+          },
+          "starting_after": {
+            "type": "string",
+            "title": "Starting After",
+            "description": "Cursor for pagination",
+            "ui": {
+              "section": "Advanced",
+              "order": 1,
+              "collapsed": true
+            }
+          },
+          "ending_before": {
+            "type": "string",
+            "title": "Ending Before",
+            "description": "Cursor for pagination",
+            "ui": {
+              "section": "Advanced",
+              "order": 2,
+              "collapsed": true
+            }
+          },
+          "created": {
+            "type": "object",
+            "title": "Created Filter",
+            "description": "Filter by creation date",
+            "x-ui-hints": {
+              "format": "json-editor"
+            },
+            "ui": {
+              "section": "Advanced",
+              "order": 3,
+              "collapsed": true
+            }
+          }
+        }
+      },
+      "result_schema": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "enum": [
+              "list"
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "integer",
+                  "description": "Amount in cents"
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "requires_payment_method",
+                    "requires_confirmation",
+                    "requires_action",
+                    "processing",
+                    "requires_capture",
+                    "canceled",
+                    "succeeded"
+                  ]
+                },
+                "customer": {
+                  "type": "string"
+                },
+                "created": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "has_more": {
+            "type": "boolean"
+          }
+        }
+      },
+      "output_view": {
+        "type": "table",
+        "source": "data",
+        "columns": [
+          {
+            "key": "id",
+            "label": "Payment Intent ID"
+          },
+          {
+            "key": "amount",
+            "label": "Amount (cents)"
+          },
+          {
+            "key": "currency",
+            "label": "Currency"
+          },
+          {
+            "key": "status",
+            "label": "Status"
+          },
+          {
+            "key": "customer",
+            "label": "Customer"
+          }
+        ]
+      },
+      "example_parameters": {
+        "secret_key": "sk_test_abc123",
+        "limit": 10
+      },
+      "ui_hints": {
+        "categories": [
+          "productivity"
+        ]
+      }
+    },
     "stripe_list_charges": {
       "display_name": "List Charges",
       "description": "Retrieve a list of charges. View completed payments, refunds, and payment history.",
-      "service_type": "PRODUCTIVITY",
       "endpoint_url": "https://api.stripe.com/v1",
       "path": "/charges",
       "method": "GET",

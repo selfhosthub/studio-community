@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/selfhosthub/studio-community/main/schemas/provider.schema.json",
   "slug": "shs/instagram",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": "Instagram",
   "description": "Instagram integration for content publishing, comments, and insights. Requires a Business or Creator account linked to a Facebook Page.",
   "provider_type": "API",
@@ -108,7 +108,6 @@
     "instagram_create_image_container": {
       "display_name": "Create Image Container",
       "description": "Create a media container for an image post. Use publish_media to publish it after creation.",
-      "service_type": "SOCIAL_MEDIA",
       "endpoint_url": "https://graph.instagram.com/v21.0",
       "path": "/{ig_user_id}/media",
       "method": "POST",
@@ -233,7 +232,6 @@
     "instagram_create_video_container": {
       "display_name": "Create Video/Reel Container",
       "description": "Create a media container for a video or Reel. Processing is async, so use check_container_status to poll, then publish_media when FINISHED.",
-      "service_type": "SOCIAL_MEDIA",
       "endpoint_url": "https://graph.instagram.com/v21.0",
       "path": "/{ig_user_id}/media",
       "method": "POST",
@@ -374,7 +372,6 @@
     "instagram_create_carousel_container": {
       "display_name": "Create Carousel Container",
       "description": "Create a carousel media container from child containers. Create image/video containers first, then pass their IDs as children.",
-      "service_type": "SOCIAL_MEDIA",
       "endpoint_url": "https://graph.instagram.com/v21.0",
       "path": "/{ig_user_id}/media",
       "method": "POST",
@@ -485,87 +482,9 @@
         ]
       }
     },
-    "instagram_check_container_status": {
-      "display_name": "Check Container Status",
-      "description": "Check the processing status of a media container. For video containers, poll until status_code is FINISHED before publishing.",
-      "service_type": "SOCIAL_MEDIA",
-      "endpoint_url": "https://graph.instagram.com/v21.0",
-      "path": "/{container_id}",
-      "method": "GET",
-      "requires_credentials": true,
-      "parameter_mapping": {
-        "path": [
-          "container_id"
-        ],
-        "query": [
-          "fields"
-        ]
-      },
-      "parameter_schema": {
-        "type": "object",
-        "required": [
-          "container_id"
-        ],
-        "properties": {
-          "container_id": {
-            "type": "string",
-            "title": "Container ID",
-            "description": "The media container ID returned from create_image/video/carousel_container",
-            "ui": {
-              "section": "basic",
-              "order": 1
-            }
-          },
-          "fields": {
-            "type": "string",
-            "title": "Fields",
-            "default": "status_code",
-            "ui": {
-              "section": "options",
-              "order": 1
-            }
-          }
-        }
-      },
-      "result_schema": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "status_code": {
-            "type": "string"
-          }
-        }
-      },
-      "example_parameters": {
-        "container_id": "17895695668004550",
-        "fields": "status_code"
-      },
-      "ui_hints": {
-        "color": "#E1306C",
-        "icon": "loader",
-        "sections": {
-          "basic": {
-            "title": "Basic",
-            "collapsed": false,
-            "order": 1
-          },
-          "options": {
-            "title": "Options",
-            "collapsed": true,
-            "order": 2
-          }
-        },
-        "categories": [
-          "social_media"
-        ]
-      }
-    },
     "instagram_publish_media": {
       "display_name": "Publish Media",
       "description": "Publish a prepared media container (image, video, or carousel). The container must be fully processed before publishing.",
-      "service_type": "SOCIAL_MEDIA",
       "endpoint_url": "https://graph.instagram.com/v21.0",
       "path": "/{ig_user_id}/media_publish",
       "method": "POST",
@@ -635,7 +554,6 @@
     "instagram_get_account_info": {
       "display_name": "Get Account Info",
       "description": "Retrieve the connected Instagram Business or Creator account details",
-      "service_type": "SOCIAL_MEDIA",
       "endpoint_url": "https://graph.instagram.com/v21.0",
       "path": "/{ig_user_id}",
       "method": "GET",
@@ -731,10 +649,770 @@
         ]
       }
     },
+    "instagram_get_media": {
+      "display_name": "Get Media Details",
+      "description": "Retrieve detailed information for a specific Instagram post",
+      "endpoint_url": "https://graph.instagram.com/v21.0",
+      "path": "/{media_id}",
+      "method": "GET",
+      "requires_credentials": true,
+      "parameter_mapping": {
+        "path": [
+          "media_id"
+        ],
+        "query": [
+          "fields"
+        ]
+      },
+      "parameter_schema": {
+        "type": "object",
+        "required": [
+          "media_id"
+        ],
+        "properties": {
+          "media_id": {
+            "type": "string",
+            "title": "Media ID",
+            "description": "The ID of the Instagram post",
+            "ui": {
+              "section": "basic",
+              "order": 1
+            }
+          },
+          "fields": {
+            "type": "string",
+            "title": "Fields",
+            "default": "id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,like_count,comments_count,children{id,media_type,media_url}",
+            "ui": {
+              "section": "options",
+              "order": 1
+            }
+          }
+        }
+      },
+      "result_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "caption": {
+            "type": "string"
+          },
+          "media_type": {
+            "type": "string"
+          },
+          "media_url": {
+            "type": "string"
+          },
+          "permalink": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string"
+          },
+          "like_count": {
+            "type": "integer"
+          },
+          "comments_count": {
+            "type": "integer"
+          }
+        }
+      },
+      "example_parameters": {
+        "media_id": "17895695668004550"
+      },
+      "ui_hints": {
+        "color": "#E1306C",
+        "icon": "image",
+        "sections": {
+          "basic": {
+            "title": "Basic",
+            "collapsed": false,
+            "order": 1
+          },
+          "options": {
+            "title": "Options",
+            "collapsed": true,
+            "order": 2
+          }
+        },
+        "categories": [
+          "social_media"
+        ]
+      }
+    },
+    "instagram_get_media_insights": {
+      "display_name": "Get Post Insights",
+      "description": "Retrieve engagement metrics (impressions, reach, likes, comments, shares, saves) for a published post",
+      "endpoint_url": "https://graph.instagram.com/v21.0",
+      "path": "/{media_id}/insights",
+      "method": "GET",
+      "requires_credentials": true,
+      "parameter_mapping": {
+        "path": [
+          "media_id"
+        ],
+        "query": [
+          "metric"
+        ]
+      },
+      "parameter_schema": {
+        "type": "object",
+        "required": [
+          "media_id"
+        ],
+        "properties": {
+          "media_id": {
+            "type": "string",
+            "title": "Media ID",
+            "description": "The ID of the Instagram post to get insights for",
+            "ui": {
+              "section": "basic",
+              "order": 1
+            }
+          },
+          "metric": {
+            "type": "string",
+            "title": "Metrics",
+            "description": "Comma-separated list of metrics to retrieve",
+            "default": "impressions,reach,engagement,saved,likes,comments,shares",
+            "ui": {
+              "section": "basic",
+              "order": 2
+            }
+          }
+        }
+      },
+      "result_schema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "period": {
+                  "type": "string"
+                },
+                "values": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                },
+                "title": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "output_view": {
+        "type": "table",
+        "source": "data",
+        "columns": [
+          "name",
+          "values"
+        ]
+      },
+      "example_parameters": {
+        "media_id": "17895695668004550",
+        "metric": "impressions,reach,engagement,saved,likes,comments,shares"
+      },
+      "ui_hints": {
+        "color": "#E1306C",
+        "icon": "bar-chart-2",
+        "sections": {
+          "basic": {
+            "title": "Basic",
+            "collapsed": false,
+            "order": 1
+          }
+        },
+        "categories": [
+          "social_media"
+        ]
+      }
+    },
+    "instagram_get_account_insights": {
+      "display_name": "Get Account Insights",
+      "description": "Retrieve account-level analytics (impressions, reach, follower count, profile views) over a time period",
+      "endpoint_url": "https://graph.instagram.com/v21.0",
+      "path": "/{ig_user_id}/insights",
+      "method": "GET",
+      "requires_credentials": true,
+      "parameter_mapping": {
+        "path": [
+          "ig_user_id"
+        ],
+        "query": [
+          "metric",
+          "period",
+          "since",
+          "until"
+        ]
+      },
+      "parameter_schema": {
+        "type": "object",
+        "required": [
+          "ig_user_id",
+          "metric",
+          "period"
+        ],
+        "properties": {
+          "ig_user_id": {
+            "type": "string",
+            "title": "Instagram User ID",
+            "description": "Instagram Business Account ID",
+            "ui": {
+              "section": "basic",
+              "order": 1
+            }
+          },
+          "metric": {
+            "type": "string",
+            "title": "Metrics",
+            "description": "Comma-separated list of account metrics",
+            "default": "impressions,reach,follower_count,profile_views",
+            "ui": {
+              "section": "basic",
+              "order": 2
+            }
+          },
+          "period": {
+            "type": "string",
+            "title": "Period",
+            "description": "Aggregation period for the metrics",
+            "enum": [
+              "day",
+              "week",
+              "days_28",
+              "month",
+              "lifetime"
+            ],
+            "enumNames": [
+              "Day",
+              "Week",
+              "28 Days",
+              "Month",
+              "Lifetime"
+            ],
+            "default": "day",
+            "ui": {
+              "section": "basic",
+              "order": 3
+            }
+          },
+          "since": {
+            "type": "string",
+            "title": "Since",
+            "description": "Unix timestamp for the start of the range",
+            "ui": {
+              "section": "options",
+              "order": 1
+            }
+          },
+          "until": {
+            "type": "string",
+            "title": "Until",
+            "description": "Unix timestamp for the end of the range",
+            "ui": {
+              "section": "options",
+              "order": 2
+            }
+          }
+        }
+      },
+      "result_schema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "period": {
+                  "type": "string"
+                },
+                "values": {
+                  "type": "array"
+                },
+                "title": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "output_view": {
+        "type": "table",
+        "source": "data",
+        "columns": [
+          "name",
+          "period",
+          "values"
+        ]
+      },
+      "example_parameters": {
+        "ig_user_id": "17841400123456789",
+        "metric": "impressions,reach,follower_count,profile_views",
+        "period": "day"
+      },
+      "ui_hints": {
+        "color": "#E1306C",
+        "icon": "trending-up",
+        "sections": {
+          "basic": {
+            "title": "Basic",
+            "collapsed": false,
+            "order": 1
+          },
+          "options": {
+            "title": "Options",
+            "collapsed": true,
+            "order": 2
+          }
+        },
+        "categories": [
+          "social_media"
+        ]
+      }
+    },
+    "instagram_get_hashtag_top_media": {
+      "display_name": "Hashtag Top Media",
+      "description": "Get the top-performing media for a specific hashtag",
+      "endpoint_url": "https://graph.instagram.com/v21.0",
+      "path": "/{hashtag_id}/top_media",
+      "method": "GET",
+      "requires_credentials": true,
+      "parameter_mapping": {
+        "path": [
+          "hashtag_id"
+        ],
+        "query": [
+          "user_id",
+          "fields"
+        ]
+      },
+      "parameter_schema": {
+        "type": "object",
+        "required": [
+          "hashtag_id",
+          "user_id"
+        ],
+        "properties": {
+          "hashtag_id": {
+            "type": "string",
+            "title": "Hashtag ID",
+            "description": "The hashtag ID from search_hashtag",
+            "ui": {
+              "section": "basic",
+              "order": 1
+            }
+          },
+          "user_id": {
+            "type": "string",
+            "title": "Instagram User ID",
+            "description": "Your Instagram Business Account ID",
+            "ui": {
+              "section": "basic",
+              "order": 2
+            }
+          },
+          "fields": {
+            "type": "string",
+            "title": "Fields",
+            "default": "id,caption,media_type,media_url,permalink,timestamp,like_count,comments_count",
+            "ui": {
+              "section": "options",
+              "order": 1
+            }
+          }
+        }
+      },
+      "result_schema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "caption": {
+                  "type": "string"
+                },
+                "media_type": {
+                  "type": "string"
+                },
+                "permalink": {
+                  "type": "string"
+                },
+                "timestamp": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "output_view": {
+        "type": "table",
+        "source": "data",
+        "columns": [
+          "caption",
+          "media_type",
+          "timestamp"
+        ]
+      },
+      "example_parameters": {
+        "hashtag_id": "17843853986012965",
+        "user_id": "17841400123456789"
+      },
+      "ui_hints": {
+        "color": "#E1306C",
+        "icon": "trending-up",
+        "sections": {
+          "basic": {
+            "title": "Basic",
+            "collapsed": false,
+            "order": 1
+          },
+          "options": {
+            "title": "Options",
+            "collapsed": true,
+            "order": 2
+          }
+        },
+        "categories": [
+          "social_media"
+        ]
+      }
+    },
+    "instagram_get_hashtag_recent_media": {
+      "display_name": "Hashtag Recent Media",
+      "description": "Get the most recent media for a specific hashtag",
+      "endpoint_url": "https://graph.instagram.com/v21.0",
+      "path": "/{hashtag_id}/recent_media",
+      "method": "GET",
+      "requires_credentials": true,
+      "parameter_mapping": {
+        "path": [
+          "hashtag_id"
+        ],
+        "query": [
+          "user_id",
+          "fields"
+        ]
+      },
+      "parameter_schema": {
+        "type": "object",
+        "required": [
+          "hashtag_id",
+          "user_id"
+        ],
+        "properties": {
+          "hashtag_id": {
+            "type": "string",
+            "title": "Hashtag ID",
+            "description": "The hashtag ID from search_hashtag",
+            "ui": {
+              "section": "basic",
+              "order": 1
+            }
+          },
+          "user_id": {
+            "type": "string",
+            "title": "Instagram User ID",
+            "description": "Your Instagram Business Account ID",
+            "ui": {
+              "section": "basic",
+              "order": 2
+            }
+          },
+          "fields": {
+            "type": "string",
+            "title": "Fields",
+            "default": "id,caption,media_type,media_url,permalink,timestamp,like_count,comments_count",
+            "ui": {
+              "section": "options",
+              "order": 1
+            }
+          }
+        }
+      },
+      "result_schema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "caption": {
+                  "type": "string"
+                },
+                "media_type": {
+                  "type": "string"
+                },
+                "permalink": {
+                  "type": "string"
+                },
+                "timestamp": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "output_view": {
+        "type": "table",
+        "source": "data",
+        "columns": [
+          "caption",
+          "media_type",
+          "timestamp"
+        ]
+      },
+      "example_parameters": {
+        "hashtag_id": "17843853986012965",
+        "user_id": "17841400123456789"
+      },
+      "ui_hints": {
+        "color": "#E1306C",
+        "icon": "clock",
+        "sections": {
+          "basic": {
+            "title": "Basic",
+            "collapsed": false,
+            "order": 1
+          },
+          "options": {
+            "title": "Options",
+            "collapsed": true,
+            "order": 2
+          }
+        },
+        "categories": [
+          "social_media"
+        ]
+      }
+    },
+    "instagram_get_mentioned_media": {
+      "display_name": "Get Mentioned Media",
+      "description": "Retrieve media where the authenticated user is mentioned or tagged",
+      "endpoint_url": "https://graph.instagram.com/v21.0",
+      "path": "/{ig_user_id}/mentioned_media",
+      "method": "GET",
+      "requires_credentials": true,
+      "parameter_mapping": {
+        "path": [
+          "ig_user_id"
+        ],
+        "query": [
+          "fields"
+        ]
+      },
+      "parameter_schema": {
+        "type": "object",
+        "required": [
+          "ig_user_id"
+        ],
+        "properties": {
+          "ig_user_id": {
+            "type": "string",
+            "title": "Instagram User ID",
+            "description": "Instagram Business Account ID",
+            "ui": {
+              "section": "basic",
+              "order": 1
+            }
+          },
+          "fields": {
+            "type": "string",
+            "title": "Fields",
+            "default": "id,caption,media_type,media_url,permalink,timestamp",
+            "ui": {
+              "section": "options",
+              "order": 1
+            }
+          }
+        }
+      },
+      "result_schema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "caption": {
+                  "type": "string"
+                },
+                "media_type": {
+                  "type": "string"
+                },
+                "permalink": {
+                  "type": "string"
+                },
+                "timestamp": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "output_view": {
+        "type": "list",
+        "source": "data"
+      },
+      "example_parameters": {
+        "ig_user_id": "17841400123456789"
+      },
+      "ui_hints": {
+        "color": "#E1306C",
+        "icon": "at-sign",
+        "sections": {
+          "basic": {
+            "title": "Basic",
+            "collapsed": false,
+            "order": 1
+          },
+          "options": {
+            "title": "Options",
+            "collapsed": true,
+            "order": 2
+          }
+        },
+        "categories": [
+          "social_media"
+        ]
+      }
+    },
+    "instagram_get_mentioned_comments": {
+      "display_name": "Get Mentioned Comments",
+      "description": "Retrieve comments where the authenticated user is mentioned",
+      "endpoint_url": "https://graph.instagram.com/v21.0",
+      "path": "/{ig_user_id}/mentioned_comment",
+      "method": "GET",
+      "requires_credentials": true,
+      "parameter_mapping": {
+        "path": [
+          "ig_user_id"
+        ],
+        "query": [
+          "fields"
+        ]
+      },
+      "parameter_schema": {
+        "type": "object",
+        "required": [
+          "ig_user_id"
+        ],
+        "properties": {
+          "ig_user_id": {
+            "type": "string",
+            "title": "Instagram User ID",
+            "description": "Instagram Business Account ID",
+            "ui": {
+              "section": "basic",
+              "order": 1
+            }
+          },
+          "fields": {
+            "type": "string",
+            "title": "Fields",
+            "default": "id,text,timestamp,media{id,media_url}",
+            "ui": {
+              "section": "options",
+              "order": 1
+            }
+          }
+        }
+      },
+      "result_schema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "timestamp": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "output_view": {
+        "type": "list",
+        "source": "data"
+      },
+      "example_parameters": {
+        "ig_user_id": "17841400123456789"
+      },
+      "ui_hints": {
+        "color": "#E1306C",
+        "icon": "at-sign",
+        "sections": {
+          "basic": {
+            "title": "Basic",
+            "collapsed": false,
+            "order": 1
+          },
+          "options": {
+            "title": "Options",
+            "collapsed": true,
+            "order": 2
+          }
+        },
+        "categories": [
+          "social_media"
+        ]
+      }
+    },
     "instagram_list_media": {
       "display_name": "List Media",
       "description": "List the authenticated user's Instagram posts with engagement metrics",
-      "service_type": "SOCIAL_MEDIA",
       "endpoint_url": "https://graph.instagram.com/v21.0",
       "path": "/{ig_user_id}/media",
       "method": "GET",
@@ -887,362 +1565,9 @@
         ]
       }
     },
-    "instagram_get_media": {
-      "display_name": "Get Media Details",
-      "description": "Retrieve detailed information for a specific Instagram post",
-      "service_type": "SOCIAL_MEDIA",
-      "endpoint_url": "https://graph.instagram.com/v21.0",
-      "path": "/{media_id}",
-      "method": "GET",
-      "requires_credentials": true,
-      "parameter_mapping": {
-        "path": [
-          "media_id"
-        ],
-        "query": [
-          "fields"
-        ]
-      },
-      "parameter_schema": {
-        "type": "object",
-        "required": [
-          "media_id"
-        ],
-        "properties": {
-          "media_id": {
-            "type": "string",
-            "title": "Media ID",
-            "description": "The ID of the Instagram post",
-            "ui": {
-              "section": "basic",
-              "order": 1
-            }
-          },
-          "fields": {
-            "type": "string",
-            "title": "Fields",
-            "default": "id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,like_count,comments_count,children{id,media_type,media_url}",
-            "ui": {
-              "section": "options",
-              "order": 1
-            }
-          }
-        }
-      },
-      "result_schema": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "caption": {
-            "type": "string"
-          },
-          "media_type": {
-            "type": "string"
-          },
-          "media_url": {
-            "type": "string"
-          },
-          "permalink": {
-            "type": "string"
-          },
-          "timestamp": {
-            "type": "string"
-          },
-          "like_count": {
-            "type": "integer"
-          },
-          "comments_count": {
-            "type": "integer"
-          }
-        }
-      },
-      "example_parameters": {
-        "media_id": "17895695668004550"
-      },
-      "ui_hints": {
-        "color": "#E1306C",
-        "icon": "image",
-        "sections": {
-          "basic": {
-            "title": "Basic",
-            "collapsed": false,
-            "order": 1
-          },
-          "options": {
-            "title": "Options",
-            "collapsed": true,
-            "order": 2
-          }
-        },
-        "categories": [
-          "social_media"
-        ]
-      }
-    },
-    "instagram_get_media_insights": {
-      "display_name": "Get Post Insights",
-      "description": "Retrieve engagement metrics (impressions, reach, likes, comments, shares, saves) for a published post",
-      "service_type": "SOCIAL_MEDIA",
-      "endpoint_url": "https://graph.instagram.com/v21.0",
-      "path": "/{media_id}/insights",
-      "method": "GET",
-      "requires_credentials": true,
-      "parameter_mapping": {
-        "path": [
-          "media_id"
-        ],
-        "query": [
-          "metric"
-        ]
-      },
-      "parameter_schema": {
-        "type": "object",
-        "required": [
-          "media_id"
-        ],
-        "properties": {
-          "media_id": {
-            "type": "string",
-            "title": "Media ID",
-            "description": "The ID of the Instagram post to get insights for",
-            "ui": {
-              "section": "basic",
-              "order": 1
-            }
-          },
-          "metric": {
-            "type": "string",
-            "title": "Metrics",
-            "description": "Comma-separated list of metrics to retrieve",
-            "default": "impressions,reach,engagement,saved,likes,comments,shares",
-            "ui": {
-              "section": "basic",
-              "order": 2
-            }
-          }
-        }
-      },
-      "result_schema": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "name": {
-                  "type": "string"
-                },
-                "period": {
-                  "type": "string"
-                },
-                "values": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "value": {
-                        "type": "integer"
-                      }
-                    }
-                  }
-                },
-                "title": {
-                  "type": "string"
-                },
-                "description": {
-                  "type": "string"
-                },
-                "id": {
-                  "type": "string"
-                }
-              }
-            }
-          }
-        }
-      },
-      "output_view": {
-        "type": "table",
-        "source": "data",
-        "columns": [
-          "name",
-          "values"
-        ]
-      },
-      "example_parameters": {
-        "media_id": "17895695668004550",
-        "metric": "impressions,reach,engagement,saved,likes,comments,shares"
-      },
-      "ui_hints": {
-        "color": "#E1306C",
-        "icon": "bar-chart-2",
-        "sections": {
-          "basic": {
-            "title": "Basic",
-            "collapsed": false,
-            "order": 1
-          }
-        },
-        "categories": [
-          "social_media"
-        ]
-      }
-    },
-    "instagram_get_account_insights": {
-      "display_name": "Get Account Insights",
-      "description": "Retrieve account-level analytics (impressions, reach, follower count, profile views) over a time period",
-      "service_type": "SOCIAL_MEDIA",
-      "endpoint_url": "https://graph.instagram.com/v21.0",
-      "path": "/{ig_user_id}/insights",
-      "method": "GET",
-      "requires_credentials": true,
-      "parameter_mapping": {
-        "path": [
-          "ig_user_id"
-        ],
-        "query": [
-          "metric",
-          "period",
-          "since",
-          "until"
-        ]
-      },
-      "parameter_schema": {
-        "type": "object",
-        "required": [
-          "ig_user_id",
-          "metric",
-          "period"
-        ],
-        "properties": {
-          "ig_user_id": {
-            "type": "string",
-            "title": "Instagram User ID",
-            "description": "Instagram Business Account ID",
-            "ui": {
-              "section": "basic",
-              "order": 1
-            }
-          },
-          "metric": {
-            "type": "string",
-            "title": "Metrics",
-            "description": "Comma-separated list of account metrics",
-            "default": "impressions,reach,follower_count,profile_views",
-            "ui": {
-              "section": "basic",
-              "order": 2
-            }
-          },
-          "period": {
-            "type": "string",
-            "title": "Period",
-            "description": "Aggregation period for the metrics",
-            "enum": [
-              "day",
-              "week",
-              "days_28",
-              "month",
-              "lifetime"
-            ],
-            "enumNames": [
-              "Day",
-              "Week",
-              "28 Days",
-              "Month",
-              "Lifetime"
-            ],
-            "default": "day",
-            "ui": {
-              "section": "basic",
-              "order": 3
-            }
-          },
-          "since": {
-            "type": "string",
-            "title": "Since",
-            "description": "Unix timestamp for the start of the range",
-            "ui": {
-              "section": "options",
-              "order": 1
-            }
-          },
-          "until": {
-            "type": "string",
-            "title": "Until",
-            "description": "Unix timestamp for the end of the range",
-            "ui": {
-              "section": "options",
-              "order": 2
-            }
-          }
-        }
-      },
-      "result_schema": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "name": {
-                  "type": "string"
-                },
-                "period": {
-                  "type": "string"
-                },
-                "values": {
-                  "type": "array"
-                },
-                "title": {
-                  "type": "string"
-                }
-              }
-            }
-          }
-        }
-      },
-      "output_view": {
-        "type": "table",
-        "source": "data",
-        "columns": [
-          "name",
-          "period",
-          "values"
-        ]
-      },
-      "example_parameters": {
-        "ig_user_id": "17841400123456789",
-        "metric": "impressions,reach,follower_count,profile_views",
-        "period": "day"
-      },
-      "ui_hints": {
-        "color": "#E1306C",
-        "icon": "trending-up",
-        "sections": {
-          "basic": {
-            "title": "Basic",
-            "collapsed": false,
-            "order": 1
-          },
-          "options": {
-            "title": "Options",
-            "collapsed": true,
-            "order": 2
-          }
-        },
-        "categories": [
-          "social_media"
-        ]
-      }
-    },
     "instagram_list_comments": {
       "display_name": "List Post Comments",
       "description": "Retrieve comments on an Instagram post, including nested replies",
-      "service_type": "SOCIAL_MEDIA",
       "endpoint_url": "https://graph.instagram.com/v21.0",
       "path": "/{media_id}/comments",
       "method": "GET",
@@ -1404,10 +1729,140 @@
         ]
       }
     },
+    "instagram_delete_comment": {
+      "display_name": "Delete Comment",
+      "description": "Delete a comment on an Instagram post",
+      "endpoint_url": "https://graph.instagram.com/v21.0",
+      "path": "/{comment_id}",
+      "method": "DELETE",
+      "requires_credentials": true,
+      "parameter_mapping": {
+        "path": [
+          "comment_id"
+        ]
+      },
+      "parameter_schema": {
+        "type": "object",
+        "required": [
+          "comment_id"
+        ],
+        "properties": {
+          "comment_id": {
+            "type": "string",
+            "title": "Comment ID",
+            "description": "The ID of the comment to delete",
+            "ui": {
+              "section": "basic",
+              "order": 1
+            }
+          }
+        }
+      },
+      "result_schema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          }
+        }
+      },
+      "example_parameters": {
+        "comment_id": "17858893269000001"
+      },
+      "ui_hints": {
+        "color": "#E1306C",
+        "icon": "trash-2",
+        "sections": {
+          "basic": {
+            "title": "Basic",
+            "collapsed": false,
+            "order": 1
+          }
+        },
+        "categories": [
+          "social_media"
+        ]
+      }
+    },
+    "instagram_check_container_status": {
+      "display_name": "Check Container Status",
+      "description": "Check the processing status of a media container. For video containers, poll until status_code is FINISHED before publishing.",
+      "endpoint_url": "https://graph.instagram.com/v21.0",
+      "path": "/{container_id}",
+      "method": "GET",
+      "requires_credentials": true,
+      "parameter_mapping": {
+        "path": [
+          "container_id"
+        ],
+        "query": [
+          "fields"
+        ]
+      },
+      "parameter_schema": {
+        "type": "object",
+        "required": [
+          "container_id"
+        ],
+        "properties": {
+          "container_id": {
+            "type": "string",
+            "title": "Container ID",
+            "description": "The media container ID returned from create_image/video/carousel_container",
+            "ui": {
+              "section": "basic",
+              "order": 1
+            }
+          },
+          "fields": {
+            "type": "string",
+            "title": "Fields",
+            "default": "status_code",
+            "ui": {
+              "section": "options",
+              "order": 1
+            }
+          }
+        }
+      },
+      "result_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status_code": {
+            "type": "string"
+          }
+        }
+      },
+      "example_parameters": {
+        "container_id": "17895695668004550",
+        "fields": "status_code"
+      },
+      "ui_hints": {
+        "color": "#E1306C",
+        "icon": "loader",
+        "sections": {
+          "basic": {
+            "title": "Basic",
+            "collapsed": false,
+            "order": 1
+          },
+          "options": {
+            "title": "Options",
+            "collapsed": true,
+            "order": 2
+          }
+        },
+        "categories": [
+          "social_media"
+        ]
+      }
+    },
     "instagram_reply_to_comment": {
       "display_name": "Reply to Comment",
       "description": "Post a reply to an existing comment on an Instagram post",
-      "service_type": "SOCIAL_MEDIA",
       "endpoint_url": "https://graph.instagram.com/v21.0",
       "path": "/{comment_id}/replies",
       "method": "POST",
@@ -1478,7 +1933,6 @@
     "instagram_hide_comment": {
       "display_name": "Hide/Unhide Comment",
       "description": "Hide or unhide a comment on an Instagram post",
-      "service_type": "SOCIAL_MEDIA",
       "endpoint_url": "https://graph.instagram.com/v21.0",
       "path": "/{comment_id}",
       "method": "POST",
@@ -1546,66 +2000,9 @@
         ]
       }
     },
-    "instagram_delete_comment": {
-      "display_name": "Delete Comment",
-      "description": "Delete a comment on an Instagram post",
-      "service_type": "SOCIAL_MEDIA",
-      "endpoint_url": "https://graph.instagram.com/v21.0",
-      "path": "/{comment_id}",
-      "method": "DELETE",
-      "requires_credentials": true,
-      "parameter_mapping": {
-        "path": [
-          "comment_id"
-        ]
-      },
-      "parameter_schema": {
-        "type": "object",
-        "required": [
-          "comment_id"
-        ],
-        "properties": {
-          "comment_id": {
-            "type": "string",
-            "title": "Comment ID",
-            "description": "The ID of the comment to delete",
-            "ui": {
-              "section": "basic",
-              "order": 1
-            }
-          }
-        }
-      },
-      "result_schema": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          }
-        }
-      },
-      "example_parameters": {
-        "comment_id": "17858893269000001"
-      },
-      "ui_hints": {
-        "color": "#E1306C",
-        "icon": "trash-2",
-        "sections": {
-          "basic": {
-            "title": "Basic",
-            "collapsed": false,
-            "order": 1
-          }
-        },
-        "categories": [
-          "social_media"
-        ]
-      }
-    },
     "instagram_search_hashtag": {
       "display_name": "Search Hashtag",
       "description": "Search for a hashtag ID by name. Use the returned ID with get_hashtag_top_media or get_hashtag_recent_media.",
-      "service_type": "SOCIAL_MEDIA",
       "endpoint_url": "https://graph.instagram.com/v21.0",
       "path": "/ig_hashtag_search",
       "method": "GET",
@@ -1679,426 +2076,9 @@
         ]
       }
     },
-    "instagram_get_hashtag_top_media": {
-      "display_name": "Hashtag Top Media",
-      "description": "Get the top-performing media for a specific hashtag",
-      "service_type": "SOCIAL_MEDIA",
-      "endpoint_url": "https://graph.instagram.com/v21.0",
-      "path": "/{hashtag_id}/top_media",
-      "method": "GET",
-      "requires_credentials": true,
-      "parameter_mapping": {
-        "path": [
-          "hashtag_id"
-        ],
-        "query": [
-          "user_id",
-          "fields"
-        ]
-      },
-      "parameter_schema": {
-        "type": "object",
-        "required": [
-          "hashtag_id",
-          "user_id"
-        ],
-        "properties": {
-          "hashtag_id": {
-            "type": "string",
-            "title": "Hashtag ID",
-            "description": "The hashtag ID from search_hashtag",
-            "ui": {
-              "section": "basic",
-              "order": 1
-            }
-          },
-          "user_id": {
-            "type": "string",
-            "title": "Instagram User ID",
-            "description": "Your Instagram Business Account ID",
-            "ui": {
-              "section": "basic",
-              "order": 2
-            }
-          },
-          "fields": {
-            "type": "string",
-            "title": "Fields",
-            "default": "id,caption,media_type,media_url,permalink,timestamp,like_count,comments_count",
-            "ui": {
-              "section": "options",
-              "order": 1
-            }
-          }
-        }
-      },
-      "result_schema": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "caption": {
-                  "type": "string"
-                },
-                "media_type": {
-                  "type": "string"
-                },
-                "permalink": {
-                  "type": "string"
-                },
-                "timestamp": {
-                  "type": "string"
-                }
-              }
-            }
-          }
-        }
-      },
-      "output_view": {
-        "type": "table",
-        "source": "data",
-        "columns": [
-          "caption",
-          "media_type",
-          "timestamp"
-        ]
-      },
-      "example_parameters": {
-        "hashtag_id": "17843853986012965",
-        "user_id": "17841400123456789"
-      },
-      "ui_hints": {
-        "color": "#E1306C",
-        "icon": "trending-up",
-        "sections": {
-          "basic": {
-            "title": "Basic",
-            "collapsed": false,
-            "order": 1
-          },
-          "options": {
-            "title": "Options",
-            "collapsed": true,
-            "order": 2
-          }
-        },
-        "categories": [
-          "social_media"
-        ]
-      }
-    },
-    "instagram_get_hashtag_recent_media": {
-      "display_name": "Hashtag Recent Media",
-      "description": "Get the most recent media for a specific hashtag",
-      "service_type": "SOCIAL_MEDIA",
-      "endpoint_url": "https://graph.instagram.com/v21.0",
-      "path": "/{hashtag_id}/recent_media",
-      "method": "GET",
-      "requires_credentials": true,
-      "parameter_mapping": {
-        "path": [
-          "hashtag_id"
-        ],
-        "query": [
-          "user_id",
-          "fields"
-        ]
-      },
-      "parameter_schema": {
-        "type": "object",
-        "required": [
-          "hashtag_id",
-          "user_id"
-        ],
-        "properties": {
-          "hashtag_id": {
-            "type": "string",
-            "title": "Hashtag ID",
-            "description": "The hashtag ID from search_hashtag",
-            "ui": {
-              "section": "basic",
-              "order": 1
-            }
-          },
-          "user_id": {
-            "type": "string",
-            "title": "Instagram User ID",
-            "description": "Your Instagram Business Account ID",
-            "ui": {
-              "section": "basic",
-              "order": 2
-            }
-          },
-          "fields": {
-            "type": "string",
-            "title": "Fields",
-            "default": "id,caption,media_type,media_url,permalink,timestamp,like_count,comments_count",
-            "ui": {
-              "section": "options",
-              "order": 1
-            }
-          }
-        }
-      },
-      "result_schema": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "caption": {
-                  "type": "string"
-                },
-                "media_type": {
-                  "type": "string"
-                },
-                "permalink": {
-                  "type": "string"
-                },
-                "timestamp": {
-                  "type": "string"
-                }
-              }
-            }
-          }
-        }
-      },
-      "output_view": {
-        "type": "table",
-        "source": "data",
-        "columns": [
-          "caption",
-          "media_type",
-          "timestamp"
-        ]
-      },
-      "example_parameters": {
-        "hashtag_id": "17843853986012965",
-        "user_id": "17841400123456789"
-      },
-      "ui_hints": {
-        "color": "#E1306C",
-        "icon": "clock",
-        "sections": {
-          "basic": {
-            "title": "Basic",
-            "collapsed": false,
-            "order": 1
-          },
-          "options": {
-            "title": "Options",
-            "collapsed": true,
-            "order": 2
-          }
-        },
-        "categories": [
-          "social_media"
-        ]
-      }
-    },
-    "instagram_get_mentioned_media": {
-      "display_name": "Get Mentioned Media",
-      "description": "Retrieve media where the authenticated user is mentioned or tagged",
-      "service_type": "SOCIAL_MEDIA",
-      "endpoint_url": "https://graph.instagram.com/v21.0",
-      "path": "/{ig_user_id}/mentioned_media",
-      "method": "GET",
-      "requires_credentials": true,
-      "parameter_mapping": {
-        "path": [
-          "ig_user_id"
-        ],
-        "query": [
-          "fields"
-        ]
-      },
-      "parameter_schema": {
-        "type": "object",
-        "required": [
-          "ig_user_id"
-        ],
-        "properties": {
-          "ig_user_id": {
-            "type": "string",
-            "title": "Instagram User ID",
-            "description": "Instagram Business Account ID",
-            "ui": {
-              "section": "basic",
-              "order": 1
-            }
-          },
-          "fields": {
-            "type": "string",
-            "title": "Fields",
-            "default": "id,caption,media_type,media_url,permalink,timestamp",
-            "ui": {
-              "section": "options",
-              "order": 1
-            }
-          }
-        }
-      },
-      "result_schema": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "caption": {
-                  "type": "string"
-                },
-                "media_type": {
-                  "type": "string"
-                },
-                "permalink": {
-                  "type": "string"
-                },
-                "timestamp": {
-                  "type": "string"
-                }
-              }
-            }
-          }
-        }
-      },
-      "output_view": {
-        "type": "list",
-        "source": "data"
-      },
-      "example_parameters": {
-        "ig_user_id": "17841400123456789"
-      },
-      "ui_hints": {
-        "color": "#E1306C",
-        "icon": "at-sign",
-        "sections": {
-          "basic": {
-            "title": "Basic",
-            "collapsed": false,
-            "order": 1
-          },
-          "options": {
-            "title": "Options",
-            "collapsed": true,
-            "order": 2
-          }
-        },
-        "categories": [
-          "social_media"
-        ]
-      }
-    },
-    "instagram_get_mentioned_comments": {
-      "display_name": "Get Mentioned Comments",
-      "description": "Retrieve comments where the authenticated user is mentioned",
-      "service_type": "SOCIAL_MEDIA",
-      "endpoint_url": "https://graph.instagram.com/v21.0",
-      "path": "/{ig_user_id}/mentioned_comment",
-      "method": "GET",
-      "requires_credentials": true,
-      "parameter_mapping": {
-        "path": [
-          "ig_user_id"
-        ],
-        "query": [
-          "fields"
-        ]
-      },
-      "parameter_schema": {
-        "type": "object",
-        "required": [
-          "ig_user_id"
-        ],
-        "properties": {
-          "ig_user_id": {
-            "type": "string",
-            "title": "Instagram User ID",
-            "description": "Instagram Business Account ID",
-            "ui": {
-              "section": "basic",
-              "order": 1
-            }
-          },
-          "fields": {
-            "type": "string",
-            "title": "Fields",
-            "default": "id,text,timestamp,media{id,media_url}",
-            "ui": {
-              "section": "options",
-              "order": 1
-            }
-          }
-        }
-      },
-      "result_schema": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "text": {
-                  "type": "string"
-                },
-                "timestamp": {
-                  "type": "string"
-                }
-              }
-            }
-          }
-        }
-      },
-      "output_view": {
-        "type": "list",
-        "source": "data"
-      },
-      "example_parameters": {
-        "ig_user_id": "17841400123456789"
-      },
-      "ui_hints": {
-        "color": "#E1306C",
-        "icon": "at-sign",
-        "sections": {
-          "basic": {
-            "title": "Basic",
-            "collapsed": false,
-            "order": 1
-          },
-          "options": {
-            "title": "Options",
-            "collapsed": true,
-            "order": 2
-          }
-        },
-        "categories": [
-          "social_media"
-        ]
-      }
-    },
     "instagram_business_discovery": {
       "display_name": "Business Discovery",
       "description": "Look up another Instagram Business/Creator account's public profile and recent media using Graph API field expansion",
-      "service_type": "SOCIAL_MEDIA",
       "endpoint_url": "https://graph.instagram.com/v21.0",
       "path": "/{ig_user_id}",
       "method": "GET",

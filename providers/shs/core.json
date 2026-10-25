@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/selfhosthub/studio-community/main/schemas/provider.schema.json",
   "slug": "shs/core",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "name": "Core",
   "description": "Core workflow utilities for data transformation, control flow, and webhooks",
   "provider_type": "INTERNAL",
@@ -27,7 +27,6 @@
     "set_fields": {
       "display_name": "Set Fields",
       "description": "Create or modify fields with static values or expressions. Similar to n8n's Edit Fields (Set) node.",
-      "service_type": "CORE",
       "requires_credentials": false,
       "custom_ui": true,
       "custom_output": true,
@@ -199,7 +198,6 @@
     "call_webhook": {
       "display_name": "Call Webhook",
       "description": "Send an HTTP request to a webhook URL. Use for outbound integrations with external services.",
-      "service_type": "CORE",
       "requires_credentials": false,
       "dispatch": [
         "http_request"
@@ -370,7 +368,6 @@
     "http_request": {
       "display_name": "HTTP Request",
       "description": "Send an HTTP request to any URL. Supports GET, POST, PUT, PATCH, DELETE methods.",
-      "service_type": "CORE",
       "requires_credentials": false,
       "dispatch": [
         "http_request"
@@ -429,6 +426,10 @@
             "type": "object",
             "title": "Headers",
             "description": "Custom HTTP headers to include in the request",
+            "additionalProperties": {
+              "type": "string",
+              "description": "Header value"
+            },
             "default": {},
             "ui": {
               "section": "Advanced",
@@ -519,7 +520,6 @@
     "webhook_wait": {
       "display_name": "Wait for Webhook",
       "description": "Pause workflow execution until an external webhook callback is received. Used for async integrations.",
-      "service_type": "CORE",
       "requires_credentials": false,
       "custom_ui": true,
       "orchestrator_hints": {
@@ -626,7 +626,6 @@
     "approval": {
       "display_name": "Wait for Approval",
       "description": "Pause workflow execution until a human approves or rejects. Used for review gates and manual QA checkpoints.",
-      "service_type": "CORE",
       "requires_credentials": false,
       "orchestrator_hints": {
         "pauses": true,
@@ -640,7 +639,7 @@
             "type": "string",
             "title": "Approval Message",
             "description": "Message shown to approvers when requesting approval",
-            "default": "Please review and approve this workflow step",
+            "default": "Please review and approve this workflow node",
             "ui": {
               "section": "Main",
               "order": 1,
@@ -655,7 +654,8 @@
             "minimum": 0,
             "ui": {
               "section": "Main",
-              "order": 2
+              "order": 2,
+              "hidden": true
             }
           },
           "required_approvers": {
@@ -666,7 +666,8 @@
             "minimum": 1,
             "ui": {
               "section": "Advanced",
-              "order": 1
+              "order": 1,
+              "hidden": true
             }
           },
           "allow_reject": {
@@ -676,7 +677,8 @@
             "default": true,
             "ui": {
               "section": "Advanced",
-              "order": 2
+              "order": 2,
+              "hidden": true
             }
           }
         }
@@ -736,7 +738,6 @@
     "stop": {
       "display_name": "Stop Workflow",
       "description": "Immediately stop workflow execution. Use for early termination or explicit end states.",
-      "service_type": "CORE",
       "requires_credentials": false,
       "orchestrator_hints": {
         "stops_workflow": true
@@ -748,7 +749,7 @@
             "type": "string",
             "title": "Stop Reason",
             "description": "Human-readable reason for stopping the workflow",
-            "default": "Workflow stopped by Stop step",
+            "default": "Workflow stopped by Stop node",
             "ui": {
               "section": "Main",
               "order": 1
@@ -833,7 +834,6 @@
     "notify": {
       "display_name": "Send Notification",
       "description": "Send an in-app notification to users. Shows in notification bell and logs to workflow execution.",
-      "service_type": "CORE",
       "requires_credentials": false,
       "orchestrator_hints": {
         "inline": true
@@ -954,7 +954,7 @@
         ]
       },
       "example_parameters": {
-        "title": "Workflow Step Complete",
+        "title": "Workflow Node Complete",
         "message": "Image generation finished successfully",
         "level": "success",
         "require_acknowledgment": false
@@ -970,7 +970,6 @@
     "log": {
       "display_name": "Log Message",
       "description": "Log a message to workflow execution history. Useful for debugging and audit trails.",
-      "service_type": "CORE",
       "requires_credentials": false,
       "orchestrator_hints": {
         "inline": true
@@ -1068,7 +1067,6 @@
     "poll_service": {
       "display_name": "Poll Service",
       "description": "Repeatedly call an API endpoint until it returns a success status code and an optional condition is met. Supports authentication via credentials. Useful for polling async job status endpoints.",
-      "service_type": "CORE",
       "requires_credentials": true,
       "dispatch": [
         "http_request"

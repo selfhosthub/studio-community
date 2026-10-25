@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/selfhosthub/studio-community/main/schemas/provider.schema.json",
   "slug": "shs/video",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "name": "Self-Host Studio Video",
   "description": "Self-hosted video processing with FFmpeg and Whisper STT",
   "provider_type": "INTERNAL",
@@ -22,7 +22,6 @@
     "shs_create_video": {
       "display_name": "Create Video",
       "description": "Create video from scenes containing images, video clips, and audio tracks. Supports Ken Burns effects, Whisper-powered subtitles, and scene grouping to pair images with audio per scene (audio drives duration).",
-      "service_type": "AI",
       "path": null,
       "method": "POST",
       "requires_credentials": false,
@@ -1628,7 +1627,7 @@
                       "durations": {
                         "type": "array",
                         "title": "Durations",
-                        "description": "Pre-computed durations in seconds, parallel to src array. Mapped from TTS step's duration_seconds output. If present, worker skips ffprobe. Circular-stacked alongside src.",
+                        "description": "Pre-computed durations in seconds, parallel to src array. Mapped from TTS node's duration_seconds output. If present, worker skips ffprobe. Circular-stacked alongside src.",
                         "items": {
                           "type": "number"
                         },

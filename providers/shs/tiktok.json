@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/selfhosthub/studio-community/main/schemas/provider.schema.json",
   "slug": "shs/tiktok",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": "TikTok",
   "description": "TikTok integration for video management, comments, and analytics. Requires an approved TikTok developer app.",
   "provider_type": "API",
@@ -96,7 +96,6 @@
     "tiktok_publish_video": {
       "display_name": "Publish Video (Pull URL)",
       "description": "Publish a video to TikTok by providing a URL. TikTok downloads the video from the URL. Use check_publish_status to poll completion.",
-      "service_type": "SOCIAL_MEDIA",
       "endpoint_url": "https://open.tiktokapis.com/v2/post/publish/video/init/",
       "method": "POST",
       "requires_credentials": true,
@@ -240,7 +239,6 @@
     "tiktok_init_video_upload": {
       "display_name": "Init Video Upload (File)",
       "description": "Initialize a file-based video upload for non-public URLs. Returns an upload_url for chunk uploads. Requires adapter enhancement.",
-      "service_type": "SOCIAL_MEDIA",
       "endpoint_url": "https://open.tiktokapis.com/v2/post/publish/video/init/",
       "method": "POST",
       "requires_credentials": true,
@@ -368,7 +366,6 @@
     "tiktok_upload_video_chunk": {
       "display_name": "Upload Video Chunk",
       "description": "Upload a video file chunk to the upload_url from init_video_upload. Requires adapter enhancement for binary body streaming.",
-      "service_type": "SOCIAL_MEDIA",
       "endpoint_url": "{{ parameters.upload_url }}",
       "method": "PUT",
       "requires_credentials": true,
@@ -456,7 +453,6 @@
     "tiktok_publish_photo": {
       "display_name": "Publish Photo Post",
       "description": "Publish a photo post to TikTok with up to 35 images. TikTok downloads images from the provided URLs.",
-      "service_type": "SOCIAL_MEDIA",
       "endpoint_url": "https://open.tiktokapis.com/v2/post/publish/content/init/",
       "method": "POST",
       "requires_credentials": true,
@@ -611,130 +607,9 @@
         ]
       }
     },
-    "tiktok_check_publish_status": {
-      "display_name": "Check Publish Status",
-      "description": "Check the processing status of a video or photo publish. Poll until PUBLISH_COMPLETE or FAILED.",
-      "service_type": "SOCIAL_MEDIA",
-      "endpoint_url": "https://open.tiktokapis.com/v2/post/publish/status/fetch/",
-      "method": "POST",
-      "requires_credentials": true,
-      "parameter_mapping": {
-        "body": [
-          "publish_id"
-        ]
-      },
-      "parameter_schema": {
-        "type": "object",
-        "required": [
-          "publish_id"
-        ],
-        "properties": {
-          "publish_id": {
-            "type": "string",
-            "title": "Publish ID",
-            "description": "The publish_id from publish_video or publish_photo response",
-            "ui": {
-              "section": "basic",
-              "order": 1
-            }
-          }
-        }
-      },
-      "result_schema": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "type": "object",
-            "properties": {
-              "status": {
-                "type": "string"
-              },
-              "fail_reason": {
-                "type": "string"
-              },
-              "publicaly_available_post_id": {
-                "type": "array"
-              },
-              "uploaded_bytes": {
-                "type": "integer"
-              }
-            }
-          }
-        }
-      },
-      "example_parameters": {
-        "publish_id": "v_pub_url~v2.123456789"
-      },
-      "ui_hints": {
-        "color": "#000000",
-        "icon": "loader",
-        "sections": {
-          "basic": {
-            "title": "Basic",
-            "collapsed": false,
-            "order": 1
-          }
-        },
-        "categories": [
-          "social_media"
-        ]
-      }
-    },
-    "tiktok_cancel_publish": {
-      "display_name": "Cancel Publish",
-      "description": "Best-effort cancel of an in-progress publish operation",
-      "service_type": "SOCIAL_MEDIA",
-      "endpoint_url": "https://open.tiktokapis.com/v2/post/publish/cancel/",
-      "method": "POST",
-      "requires_credentials": true,
-      "parameter_mapping": {
-        "body": [
-          "publish_id"
-        ]
-      },
-      "parameter_schema": {
-        "type": "object",
-        "required": [
-          "publish_id"
-        ],
-        "properties": {
-          "publish_id": {
-            "type": "string",
-            "title": "Publish ID",
-            "description": "The publish_id of the operation to cancel",
-            "ui": {
-              "section": "basic",
-              "order": 1
-            }
-          }
-        }
-      },
-      "result_schema": {
-        "type": "object",
-        "properties": {}
-      },
-      "example_parameters": {
-        "publish_id": "v_pub_url~v2.123456789"
-      },
-      "ui_hints": {
-        "color": "#000000",
-        "icon": "x-circle",
-        "sections": {
-          "basic": {
-            "title": "Basic",
-            "collapsed": false,
-            "order": 1
-          }
-        },
-        "categories": [
-          "social_media"
-        ]
-      }
-    },
     "tiktok_get_creator_info": {
       "display_name": "Get Creator Info",
       "description": "Get the authenticated creator's posting permissions, available privacy levels, max video duration, and other publish constraints. Call before publishing.",
-      "service_type": "SOCIAL_MEDIA",
       "endpoint_url": "https://open.tiktokapis.com/v2/post/publish/creator_info/query/",
       "method": "POST",
       "requires_credentials": true,
@@ -793,7 +668,6 @@
     "tiktok_get_user_info": {
       "display_name": "Get User Profile",
       "description": "Retrieve the authenticated TikTok user's profile information",
-      "service_type": "SOCIAL_MEDIA",
       "endpoint_url": "https://open.tiktokapis.com/v2/user/info/",
       "method": "GET",
       "requires_credentials": true,
@@ -872,10 +746,139 @@
         ]
       }
     },
+    "tiktok_get_video_info": {
+      "display_name": "Get Video Details",
+      "description": "Retrieve detailed information and statistics for specific TikTok videos (up to 20 at once)",
+      "endpoint_url": "https://open.tiktokapis.com/v2/video/query/",
+      "method": "POST",
+      "requires_credentials": true,
+      "parameter_mapping": {
+        "query": [
+          "fields"
+        ]
+      },
+      "request_body_template": {
+        "filters": {
+          "video_ids": "{{ parameters.video_ids }}"
+        }
+      },
+      "parameter_schema": {
+        "type": "object",
+        "required": [
+          "video_ids"
+        ],
+        "properties": {
+          "video_ids": {
+            "type": "array",
+            "title": "Video IDs",
+            "description": "List of TikTok video IDs to query (max 20)",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "ui": {
+              "section": "basic",
+              "order": 1
+            }
+          },
+          "fields": {
+            "type": "string",
+            "title": "Fields",
+            "description": "Comma-separated list of video fields to return",
+            "default": "id,title,create_time,cover_image_url,share_url,like_count,comment_count,share_count,view_count,duration",
+            "ui": {
+              "section": "options",
+              "order": 1
+            }
+          }
+        }
+      },
+      "result_schema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "videos": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "create_time": {
+                      "type": "integer"
+                    },
+                    "cover_image_url": {
+                      "type": "string"
+                    },
+                    "share_url": {
+                      "type": "string"
+                    },
+                    "like_count": {
+                      "type": "integer"
+                    },
+                    "comment_count": {
+                      "type": "integer"
+                    },
+                    "share_count": {
+                      "type": "integer"
+                    },
+                    "view_count": {
+                      "type": "integer"
+                    },
+                    "duration": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "output_view": {
+        "type": "table",
+        "source": "data.videos",
+        "columns": [
+          "title",
+          "view_count",
+          "like_count",
+          "comment_count"
+        ]
+      },
+      "example_parameters": {
+        "video_ids": [
+          "7123456789012345678"
+        ]
+      },
+      "ui_hints": {
+        "color": "#000000",
+        "icon": "bar-chart-2",
+        "sections": {
+          "basic": {
+            "title": "Basic",
+            "collapsed": false,
+            "order": 1
+          },
+          "options": {
+            "title": "Options",
+            "collapsed": true,
+            "order": 2
+          }
+        },
+        "categories": [
+          "social_media"
+        ]
+      }
+    },
     "tiktok_list_videos": {
       "display_name": "List My Videos",
       "description": "List the authenticated user's TikTok videos with engagement metrics",
-      "service_type": "SOCIAL_MEDIA",
       "endpoint_url": "https://open.tiktokapis.com/v2/video/list/",
       "method": "POST",
       "requires_credentials": true,
@@ -1012,141 +1015,9 @@
         ]
       }
     },
-    "tiktok_get_video_info": {
-      "display_name": "Get Video Details",
-      "description": "Retrieve detailed information and statistics for specific TikTok videos (up to 20 at once)",
-      "service_type": "SOCIAL_MEDIA",
-      "endpoint_url": "https://open.tiktokapis.com/v2/video/query/",
-      "method": "POST",
-      "requires_credentials": true,
-      "parameter_mapping": {
-        "query": [
-          "fields"
-        ]
-      },
-      "request_body_template": {
-        "filters": {
-          "video_ids": "{{ parameters.video_ids }}"
-        }
-      },
-      "parameter_schema": {
-        "type": "object",
-        "required": [
-          "video_ids"
-        ],
-        "properties": {
-          "video_ids": {
-            "type": "array",
-            "title": "Video IDs",
-            "description": "List of TikTok video IDs to query (max 20)",
-            "items": {
-              "type": "string"
-            },
-            "maxItems": 20,
-            "ui": {
-              "section": "basic",
-              "order": 1
-            }
-          },
-          "fields": {
-            "type": "string",
-            "title": "Fields",
-            "description": "Comma-separated list of video fields to return",
-            "default": "id,title,create_time,cover_image_url,share_url,like_count,comment_count,share_count,view_count,duration",
-            "ui": {
-              "section": "options",
-              "order": 1
-            }
-          }
-        }
-      },
-      "result_schema": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "type": "object",
-            "properties": {
-              "videos": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    },
-                    "title": {
-                      "type": "string"
-                    },
-                    "create_time": {
-                      "type": "integer"
-                    },
-                    "cover_image_url": {
-                      "type": "string"
-                    },
-                    "share_url": {
-                      "type": "string"
-                    },
-                    "like_count": {
-                      "type": "integer"
-                    },
-                    "comment_count": {
-                      "type": "integer"
-                    },
-                    "share_count": {
-                      "type": "integer"
-                    },
-                    "view_count": {
-                      "type": "integer"
-                    },
-                    "duration": {
-                      "type": "integer"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "output_view": {
-        "type": "table",
-        "source": "data.videos",
-        "columns": [
-          "title",
-          "view_count",
-          "like_count",
-          "comment_count"
-        ]
-      },
-      "example_parameters": {
-        "video_ids": [
-          "7123456789012345678"
-        ]
-      },
-      "ui_hints": {
-        "color": "#000000",
-        "icon": "bar-chart-2",
-        "sections": {
-          "basic": {
-            "title": "Basic",
-            "collapsed": false,
-            "order": 1
-          },
-          "options": {
-            "title": "Options",
-            "collapsed": true,
-            "order": 2
-          }
-        },
-        "categories": [
-          "social_media"
-        ]
-      }
-    },
     "tiktok_list_comments": {
       "display_name": "List Video Comments",
       "description": "Retrieve comments on a TikTok video",
-      "service_type": "SOCIAL_MEDIA",
       "endpoint_url": "https://open.tiktokapis.com/v2/comment/list/",
       "method": "POST",
       "requires_credentials": true,
@@ -1275,10 +1146,127 @@
         ]
       }
     },
+    "tiktok_check_publish_status": {
+      "display_name": "Check Publish Status",
+      "description": "Check the processing status of a video or photo publish. Poll until PUBLISH_COMPLETE or FAILED.",
+      "endpoint_url": "https://open.tiktokapis.com/v2/post/publish/status/fetch/",
+      "method": "POST",
+      "requires_credentials": true,
+      "parameter_mapping": {
+        "body": [
+          "publish_id"
+        ]
+      },
+      "parameter_schema": {
+        "type": "object",
+        "required": [
+          "publish_id"
+        ],
+        "properties": {
+          "publish_id": {
+            "type": "string",
+            "title": "Publish ID",
+            "description": "The publish_id from publish_video or publish_photo response",
+            "ui": {
+              "section": "basic",
+              "order": 1
+            }
+          }
+        }
+      },
+      "result_schema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string"
+              },
+              "fail_reason": {
+                "type": "string"
+              },
+              "publicaly_available_post_id": {
+                "type": "array"
+              },
+              "uploaded_bytes": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      },
+      "example_parameters": {
+        "publish_id": "v_pub_url~v2.123456789"
+      },
+      "ui_hints": {
+        "color": "#000000",
+        "icon": "loader",
+        "sections": {
+          "basic": {
+            "title": "Basic",
+            "collapsed": false,
+            "order": 1
+          }
+        },
+        "categories": [
+          "social_media"
+        ]
+      }
+    },
+    "tiktok_cancel_publish": {
+      "display_name": "Cancel Publish",
+      "description": "Best-effort cancel of an in-progress publish operation",
+      "endpoint_url": "https://open.tiktokapis.com/v2/post/publish/cancel/",
+      "method": "POST",
+      "requires_credentials": true,
+      "parameter_mapping": {
+        "body": [
+          "publish_id"
+        ]
+      },
+      "parameter_schema": {
+        "type": "object",
+        "required": [
+          "publish_id"
+        ],
+        "properties": {
+          "publish_id": {
+            "type": "string",
+            "title": "Publish ID",
+            "description": "The publish_id of the operation to cancel",
+            "ui": {
+              "section": "basic",
+              "order": 1
+            }
+          }
+        }
+      },
+      "result_schema": {
+        "type": "object",
+        "properties": {}
+      },
+      "example_parameters": {
+        "publish_id": "v_pub_url~v2.123456789"
+      },
+      "ui_hints": {
+        "color": "#000000",
+        "icon": "x-circle",
+        "sections": {
+          "basic": {
+            "title": "Basic",
+            "collapsed": false,
+            "order": 1
+          }
+        },
+        "categories": [
+          "social_media"
+        ]
+      }
+    },
     "tiktok_reply_to_comment": {
       "display_name": "Reply to Comment",
       "description": "Post a reply to an existing comment on a TikTok video (max 150 characters)",
-      "service_type": "SOCIAL_MEDIA",
       "endpoint_url": "https://open.tiktokapis.com/v2/comment/reply/",
       "method": "POST",
       "requires_credentials": true,

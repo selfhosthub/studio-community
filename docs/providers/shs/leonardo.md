@@ -28,14 +28,14 @@ Leonardo uses **API Key** authentication.
 
 ## Completion Mode: Poll vs. Webhook
 
-A Leonardo generation step can wait for its result in one of two ways, chosen per step in the flow editor (**Service Parameters → Completion Mode**):
+A Leonardo generation node can wait for its result in one of two ways, chosen per node in the flow editor (**Service Parameters → Completion Mode**):
 
 - **Poll (default)**: Studio submits the generation and polls Leonardo until it completes. No extra setup. Use this unless you have a reason not to.
 - **Webhook**: Studio submits the generation, releases the worker, and waits for Leonardo to call back when the result is ready. Better for long generations and high volume, but requires one-time setup on the credential.
 
 ### Webhook setup (one-time, per credential)
 
-Leonardo binds the callback URL and callback key to a **production API key**, and that binding is **immutable**, so changing it means creating a new Leonardo production API key. Studio mirrors this: the callback URL and key live on the **credential**, and one credential serves every webhook step that uses it (callbacks are routed to the right step by the generation id in the payload).
+Leonardo binds the callback URL and callback key to a **production API key**, and that binding is **immutable**, so changing it means creating a new Leonardo production API key. Studio mirrors this: the callback URL and key live on the **credential**, and one credential serves every webhook node that uses it (callbacks are routed to the right node by the generation id in the payload).
 
 On the credential form (**Providers > Leonardo AI > Credentials > Add/Edit Credential**):
 
@@ -75,14 +75,14 @@ Create images from text prompts.
 ```
 Trigger: New product added
   ↓
-Step 1: Leonardo Generate Image
+Node 1: Leonardo Generate Image
   - Prompt: "Professional product photography of {{ product.name }},
     white background, studio lighting, 4K, detailed"
   - Model: Leonardo Diffusion XL
   - Width: 1024
   - Height: 1024
   ↓
-Step 2: Save to storage
+Node 2: Save to storage
 ```
 
 ### Social Media Content
@@ -92,12 +92,12 @@ Step 2: Save to storage
 ```
 Trigger: Content calendar event
   ↓
-Step 1: Leonardo Generate Image
+Node 1: Leonardo Generate Image
   - Prompt: "{{ post.visual_prompt }}, vibrant colors,
     social media style, eye-catching"
   - Num Images: 4
   ↓
-Step 2: Save options to review
+Node 2: Save options to review
 ```
 
 ### Avatar Generation
@@ -107,7 +107,7 @@ Step 2: Save options to review
 ```
 Trigger: User requests avatar
   ↓
-Step 1: Leonardo Generate Image
+Node 1: Leonardo Generate Image
   - Prompt: "Portrait of {{ user.description }},
     digital art style, detailed face"
   - Model: Anime Model
@@ -117,7 +117,7 @@ Step 1: Leonardo Generate Image
 
 ---
 
-## Multi-Step Workflows
+## Multi-Node Workflows
 
 > **Plus catalog:** Plus workflows and video walkthroughs come with a [SelfHost Innovators membership](https://www.skool.com/selfhostinnovators).
 

@@ -149,7 +149,7 @@ The other packages run on ComfyUI's built-in nodes.
 
 | Parameter | Description |
 |-----------|-------------|
-| **image** | Source image (from a previous step or URL) |
+| **image** | Source image (from a previous node or URL) |
 | **prompt** | How to transform the image |
 | **negative_prompt** | What to avoid (optional) |
 | **dimensions** | Output size preset |
@@ -218,13 +218,13 @@ When using multiple styles:
 ```
 Trigger: New product added
   ↓
-Step 1: SHS ComfyUI Text to Image
+Node 1: SHS ComfyUI Text to Image
   - Prompt: "Professional product photo of {{ product.name }},
     white background, studio lighting, commercial photography"
   - Styles: ["sai-photographic", "ads-advertising"]
   - Dimensions: 1024x1024
   ↓
-Step 2: Save to product gallery
+Node 2: Save to product gallery
 ```
 
 ### Social Media Graphics
@@ -234,13 +234,13 @@ Step 2: Save to product gallery
 ```
 Trigger: Content calendar event
   ↓
-Step 1: SHS ComfyUI Text to Image
+Node 1: SHS ComfyUI Text to Image
   - Prompt: "{{ post.visual_concept }}"
   - Styles: ["sai-digital art"]
   - Dimensions: 1024x1024
   - Batch Size: 4
   ↓
-Step 2: Save options for review
+Node 2: Save options for review
 ```
 
 ### Avatar Generation
@@ -250,7 +250,7 @@ Step 2: Save options for review
 ```
 Trigger: User avatar request
   ↓
-Step 1: SHS ComfyUI Text to Image
+Node 1: SHS ComfyUI Text to Image
   - Prompt: "Portrait of {{ style_description }}, centered face,
     detailed, high quality"
   - Styles: ["sai-anime"] or ["sai-photographic"]
@@ -259,7 +259,7 @@ Step 1: SHS ComfyUI Text to Image
 
 ---
 
-## Multi-Step Workflows
+## Multi-Node Workflows
 
 > **Plus catalog:** Plus workflows and video walkthroughs come with a [SelfHost Innovators membership](https://www.skool.com/selfhostinnovators).
 

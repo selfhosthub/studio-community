@@ -1,5 +1,5 @@
 {
-  "version": "1.0.3",
+  "version": "1.0.4",
   "updated_at": "2026-09-17T00:00:00Z",
   "workflows": [
     {
@@ -37,7 +37,7 @@
   "providers": [
     {
       "title": "Core Provider",
-      "description": "Built-in workflow utilities for control flow, data transformation, HTTP requests, and human-in-the-loop steps.",
+      "description": "Built-in workflow utilities for control flow, data transformation, HTTP requests, and human-in-the-loop nodes.",
       "file": "providers/shs/core.md",
       "icon": "box",
       "public": true,

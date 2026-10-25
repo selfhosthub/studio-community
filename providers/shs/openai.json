@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/selfhosthub/studio-community/main/schemas/provider.schema.json",
   "slug": "shs/openai",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "name": "OpenAI",
   "description": "AI models for chat completion, embeddings, and image generation",
   "provider_type": "API",
@@ -43,7 +43,6 @@
     "openai_chat": {
       "display_name": "Chat Completion",
       "description": "Generate text responses using GPT models. Supports conversation history and system prompts.",
-      "service_type": "AI",
       "path": "/chat/completions",
       "method": "POST",
       "requires_credentials": true,
@@ -54,7 +53,7 @@
           "model": "{{ parameters.model }}",
           "messages": "{{ parameters._openai_messages }}",
           "temperature": "{{ parameters.temperature if parameters.temperature is defined and parameters.temperature is not none else '__omit__' }}",
-          "max_tokens": "{{ parameters.max_tokens if parameters.max_tokens is defined and parameters.max_tokens is not none else '__omit__' }}",
+          "max_completion_tokens": "{{ parameters.max_tokens if parameters.max_tokens is defined and parameters.max_tokens is not none else '__omit__' }}",
           "top_p": "{{ parameters.top_p if parameters.top_p is defined and parameters.top_p is not none else '__omit__' }}",
           "frequency_penalty": "{{ parameters.frequency_penalty if parameters.frequency_penalty is defined and parameters.frequency_penalty is not none else '__omit__' }}",
           "presence_penalty": "{{ parameters.presence_penalty if parameters.presence_penalty is defined and parameters.presence_penalty is not none else '__omit__' }}",
@@ -416,7 +415,6 @@
     "openai_embeddings": {
       "display_name": "Embeddings",
       "description": "Generate vector embeddings for text. Use for semantic search, clustering, and similarity comparisons.",
-      "service_type": "AI",
       "path": "/embeddings",
       "method": "POST",
       "requires_credentials": true,
@@ -582,7 +580,6 @@
     "openai_images": {
       "display_name": "Image Generation",
       "description": "Generate images using DALL-E models. Create original images from text descriptions.",
-      "service_type": "AI",
       "path": "/images/generations",
       "method": "POST",
       "requires_credentials": true,
@@ -822,7 +819,6 @@
     "openai_tts": {
       "display_name": "Text to Speech",
       "description": "Generate natural-sounding speech from text using OpenAI TTS models. Supports multiple voices and languages.",
-      "service_type": "AI",
       "path": "/audio/speech",
       "method": "POST",
       "requires_credentials": true,
@@ -915,7 +911,7 @@
           "language": {
             "type": "string",
             "title": "Language",
-            "description": "Target language. The model auto-detects from input text, but this helps ensure correct pronunciation and is used by downstream steps (e.g., subtitles).",
+            "description": "Target language. The model auto-detects from input text, but this helps ensure correct pronunciation and is used by downstream nodes (e.g., subtitles).",
             "enum": [
               "en",
               "es",
@@ -1021,7 +1017,7 @@
           },
           "storage_url": {
             "type": "string",
-            "description": "Virtual path to the audio file (use this for mapping to subsequent steps)"
+            "description": "Virtual path to the audio file (use this for mapping to subsequent nodes)"
           },
           "duration_seconds": {
             "type": "number",

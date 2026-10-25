@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/selfhosthub/studio-community/main/schemas/provider.schema.json",
   "slug": "shs/twilio",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": "Twilio",
   "description": "SMS, WhatsApp, and voice call automation via Twilio",
   "provider_type": "API",
@@ -61,7 +61,6 @@
     "twilio_send_sms": {
       "display_name": "Send SMS",
       "description": "Send an SMS message to any phone number. Supports standard SMS up to 1600 characters with automatic segmentation for longer messages.",
-      "service_type": "COMMUNICATION",
       "endpoint_url": "https://api.twilio.com/2010-04-01/Accounts/{account_sid}/Messages.json",
       "method": "POST",
       "requires_credentials": true,
@@ -269,7 +268,6 @@
     "twilio_send_whatsapp": {
       "display_name": "Send WhatsApp",
       "description": "Send a WhatsApp message via Twilio. Requires a Twilio WhatsApp-enabled sender. Prefix destination with 'whatsapp:' (e.g. whatsapp:+15551234567).",
-      "service_type": "COMMUNICATION",
       "endpoint_url": "https://api.twilio.com/2010-04-01/Accounts/{account_sid}/Messages.json",
       "method": "POST",
       "requires_credentials": true,
@@ -460,7 +458,6 @@
     "twilio_make_call": {
       "display_name": "Make Call",
       "description": "Initiate an outbound voice call. Requires a TwiML URL or TwiML content that instructs Twilio what to do when the call connects (e.g. play audio, say text, gather input).",
-      "service_type": "COMMUNICATION",
       "endpoint_url": "https://api.twilio.com/2010-04-01/Accounts/{account_sid}/Calls.json",
       "method": "POST",
       "requires_credentials": true,
@@ -730,10 +727,174 @@
         ]
       }
     },
+    "twilio_get_message": {
+      "display_name": "Get Message",
+      "description": "Retrieve details of a single message by its SID, including delivery status, price, and error information.",
+      "endpoint_url": "https://api.twilio.com/2010-04-01/Accounts/{account_sid}/Messages/{message_sid}.json",
+      "method": "GET",
+      "requires_credentials": true,
+      "parameter_mapping": {
+        "path": [
+          "account_sid",
+          "message_sid"
+        ]
+      },
+      "parameter_schema": {
+        "type": "object",
+        "required": [
+          "account_sid",
+          "auth_token",
+          "message_sid"
+        ],
+        "properties": {
+          "account_sid": {
+            "type": "string",
+            "title": "Account SID",
+            "description": "Your Twilio Account SID",
+            "ui": {
+              "section": "Main",
+              "order": 1
+            },
+            "x-ui-hints": {
+              "format": "credential_field"
+            }
+          },
+          "auth_token": {
+            "type": "string",
+            "title": "Auth Token",
+            "description": "Your Twilio Auth Token",
+            "ui": {
+              "section": "Main",
+              "order": 2
+            },
+            "x-ui-hints": {
+              "format": "credential_field"
+            }
+          },
+          "message_sid": {
+            "type": "string",
+            "title": "Message SID",
+            "description": "The SID of the message to retrieve (e.g. SM...)",
+            "examples": [
+              "SM1234567890abcdef1234567890abcdef"
+            ],
+            "ui": {
+              "section": "Main",
+              "order": 3
+            }
+          }
+        }
+      },
+      "result_schema": {
+        "type": "object",
+        "properties": {
+          "sid": {
+            "type": "string",
+            "description": "Unique message identifier"
+          },
+          "status": {
+            "type": "string",
+            "description": "Message delivery status"
+          },
+          "to": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "direction": {
+            "type": "string"
+          },
+          "date_created": {
+            "type": "string"
+          },
+          "date_sent": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "date_updated": {
+            "type": "string"
+          },
+          "price": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "price_unit": {
+            "type": "string"
+          },
+          "error_code": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Twilio error code if delivery failed"
+          },
+          "error_message": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Error description if delivery failed"
+          },
+          "num_segments": {
+            "type": "string",
+            "description": "Number of SMS segments"
+          }
+        }
+      },
+      "output_view": {
+        "type": "key_value",
+        "fields": [
+          {
+            "key": "sid",
+            "label": "Message SID"
+          },
+          {
+            "key": "status",
+            "label": "Status"
+          },
+          {
+            "key": "to",
+            "label": "To"
+          },
+          {
+            "key": "from",
+            "label": "From"
+          },
+          {
+            "key": "body",
+            "label": "Body"
+          }
+        ]
+      },
+      "example_parameters": {
+        "account_sid": "ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "auth_token": "your_auth_token",
+        "message_sid": "SM1234567890abcdef1234567890abcdef"
+      },
+      "ui_hints": {
+        "sections": {
+          "Main": {
+            "title": "Main",
+            "collapsed": false,
+            "order": 1
+          }
+        },
+        "categories": [
+          "communication"
+        ]
+      }
+    },
     "twilio_list_messages": {
       "display_name": "List Messages",
       "description": "Retrieve a list of sent and received messages with optional filters by date, sender, or recipient. Returns up to 50 messages per page.",
-      "service_type": "COMMUNICATION",
       "endpoint_url": "https://api.twilio.com/2010-04-01/Accounts/{account_sid}/Messages.json",
       "method": "GET",
       "requires_credentials": true,
@@ -919,172 +1080,6 @@
             "title": "Advanced",
             "collapsed": true,
             "order": 2
-          }
-        },
-        "categories": [
-          "communication"
-        ]
-      }
-    },
-    "twilio_get_message": {
-      "display_name": "Get Message",
-      "description": "Retrieve details of a single message by its SID, including delivery status, price, and error information.",
-      "service_type": "COMMUNICATION",
-      "endpoint_url": "https://api.twilio.com/2010-04-01/Accounts/{account_sid}/Messages/{message_sid}.json",
-      "method": "GET",
-      "requires_credentials": true,
-      "parameter_mapping": {
-        "path": [
-          "account_sid",
-          "message_sid"
-        ]
-      },
-      "parameter_schema": {
-        "type": "object",
-        "required": [
-          "account_sid",
-          "auth_token",
-          "message_sid"
-        ],
-        "properties": {
-          "account_sid": {
-            "type": "string",
-            "title": "Account SID",
-            "description": "Your Twilio Account SID",
-            "ui": {
-              "section": "Main",
-              "order": 1
-            },
-            "x-ui-hints": {
-              "format": "credential_field"
-            }
-          },
-          "auth_token": {
-            "type": "string",
-            "title": "Auth Token",
-            "description": "Your Twilio Auth Token",
-            "ui": {
-              "section": "Main",
-              "order": 2
-            },
-            "x-ui-hints": {
-              "format": "credential_field"
-            }
-          },
-          "message_sid": {
-            "type": "string",
-            "title": "Message SID",
-            "description": "The SID of the message to retrieve (e.g. SM...)",
-            "examples": [
-              "SM1234567890abcdef1234567890abcdef"
-            ],
-            "ui": {
-              "section": "Main",
-              "order": 3
-            }
-          }
-        }
-      },
-      "result_schema": {
-        "type": "object",
-        "properties": {
-          "sid": {
-            "type": "string",
-            "description": "Unique message identifier"
-          },
-          "status": {
-            "type": "string",
-            "description": "Message delivery status"
-          },
-          "to": {
-            "type": "string"
-          },
-          "from": {
-            "type": "string"
-          },
-          "body": {
-            "type": "string"
-          },
-          "direction": {
-            "type": "string"
-          },
-          "date_created": {
-            "type": "string"
-          },
-          "date_sent": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "date_updated": {
-            "type": "string"
-          },
-          "price": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "price_unit": {
-            "type": "string"
-          },
-          "error_code": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "description": "Twilio error code if delivery failed"
-          },
-          "error_message": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "description": "Error description if delivery failed"
-          },
-          "num_segments": {
-            "type": "string",
-            "description": "Number of SMS segments"
-          }
-        }
-      },
-      "output_view": {
-        "type": "key_value",
-        "fields": [
-          {
-            "key": "sid",
-            "label": "Message SID"
-          },
-          {
-            "key": "status",
-            "label": "Status"
-          },
-          {
-            "key": "to",
-            "label": "To"
-          },
-          {
-            "key": "from",
-            "label": "From"
-          },
-          {
-            "key": "body",
-            "label": "Body"
-          }
-        ]
-      },
-      "example_parameters": {
-        "account_sid": "ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-        "auth_token": "your_auth_token",
-        "message_sid": "SM1234567890abcdef1234567890abcdef"
-      },
-      "ui_hints": {
-        "sections": {
-          "Main": {
-            "title": "Main",
-            "collapsed": false,
-            "order": 1
           }
         },
         "categories": [

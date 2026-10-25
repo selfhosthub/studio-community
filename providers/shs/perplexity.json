@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/selfhosthub/studio-community/main/schemas/provider.schema.json",
   "slug": "shs/perplexity",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "name": "Perplexity",
   "description": "Perplexity AI search-augmented language models with built-in web citations",
   "provider_type": "API",
@@ -36,7 +36,6 @@
     "perplexity_chat": {
       "display_name": "Chat Completion (Sonar)",
       "description": "Generate responses using Perplexity Sonar models with built-in web search. Responses include citations from real-time web sources.",
-      "service_type": "AI",
       "path": "/chat/completions",
       "method": "POST",
       "requires_credentials": true,

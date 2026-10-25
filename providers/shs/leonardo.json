@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/selfhosthub/studio-community/main/schemas/provider.schema.json",
   "slug": "shs/leonardo",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "name": "Leonardo",
   "description": "AI-powered image generation service",
   "provider_type": "API",
@@ -59,7 +59,6 @@
     "text_to_image": {
       "display_name": "Text to Image",
       "description": "Generate images from text prompts. Waits for completion (10-60s typical).",
-      "service_type": "AI",
       "path": "/generations",
       "method": "POST",
       "requires_credentials": true,

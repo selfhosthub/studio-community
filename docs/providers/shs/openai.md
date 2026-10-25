@@ -100,11 +100,11 @@ Create images from text descriptions.
 ```
 Trigger: New support ticket
   ↓
-Step 1: OpenAI Chat
+Node 1: OpenAI Chat
   - System: "You are a helpful customer service agent for [Company]"
   - User: {{ ticket.message }}
   ↓
-Step 2: Send Email
+Node 2: Send Email
   - To: {{ ticket.email }}
   - Body: {{ step1.choices.0.message.content }}
 ```
@@ -116,11 +116,11 @@ Step 2: Send Email
 ```
 Trigger: New document uploaded
   ↓
-Step 1: OpenAI Chat
+Node 1: OpenAI Chat
   - System: "Summarize the following document in 3 bullet points"
   - User: {{ document.content }}
   ↓
-Step 2: Save to Airtable
+Node 2: Save to Airtable
   - Summary: {{ step1.choices.0.message.content }}
 ```
 
@@ -131,21 +131,21 @@ Step 2: Save to Airtable
 ```
 Trigger: New product in database
   ↓
-Step 1: OpenAI Images
+Node 1: OpenAI Images
   - Prompt: "Professional product photo of {{ product.name }}, white background, studio lighting"
   - Size: 1024x1024
   - Quality: hd
   ↓
-Step 2: Upload to storage
+Node 2: Upload to storage
 ```
 
 ---
 
-## Multi-Step Workflows
+## Multi-Node Workflows
 
 > **Plus catalog:** Plus workflows and video walkthroughs come with a [SelfHost Innovators membership](https://www.skool.com/selfhostinnovators).
 
-### Multi-Step Content Pipeline
+### Multi-Node Content Pipeline
 
 Generate blog posts with AI-created images:
 

@@ -62,7 +62,7 @@ First time takes 2-5 minutes (downloading the image). After that, under a minute
 1. Open http://localhost:8000/health - should show `{"status": "healthy"}`
 2. Open http://localhost:8000/docs - interactive API docs
 3. Log in with the default credentials
-4. Create a workflow, add a step, run it
+4. Create a workflow, add a node, run it
 
 ---
 
@@ -459,7 +459,7 @@ RunPod Serverless provides on-demand GPU compute for AI workloads. Instead of ma
 ### How it works
 
 ```
-1. User runs workflow with GPU step
+1. User runs workflow with GPU node
 2. Studio orchestrator checks endpoint health across zones
 3. Orchestrator picks the healthiest endpoint and dispatches the job
 4. RunPod spins up GPU container (models loaded from Network Volume)
@@ -539,10 +539,10 @@ That's it. Studio handles routing, health checking, and fallback across zones au
 
 #### 6. Test
 
-1. Create a workflow with a ComfyUI image generation step
+1. Create a workflow with a ComfyUI image generation node
 2. Run it
 3. The orchestrator should dispatch to RunPod instead of waiting for a local GPU worker
-4. Check the instance view - the step should complete and show output files
+4. Check the instance view - the node should complete and show output files
 
 ### Multi-zone routing
 

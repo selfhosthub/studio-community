@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/selfhosthub/studio-community/main/schemas/provider.schema.json",
   "slug": "shs/audio",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": "Self-Host Studio Audio",
   "description": "Self-hosted text-to-speech with Chatterbox TTS and voice cloning",
   "provider_type": "INTERNAL",
@@ -23,7 +23,6 @@
     "tts": {
       "display_name": "Text to Speech",
       "description": "Generate speech audio from text using Chatterbox TTS. Supports voice cloning from a ~10s reference audio clip.",
-      "service_type": "AI",
       "path": null,
       "method": "POST",
       "requires_credentials": false,
@@ -137,7 +136,6 @@
     "tts_turbo": {
       "display_name": "Text to Speech (Turbo)",
       "description": "Faster TTS with the 350M parameter turbo model. Supports paralinguistic tags: [laugh], [chuckle], [cough], [sigh], [gasp], [groan], [yawn].",
-      "service_type": "AI",
       "path": null,
       "method": "POST",
       "requires_credentials": false,

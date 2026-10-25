@@ -93,7 +93,7 @@ Post a message to a channel or user.
 ```
 Trigger: Workflow error
   ↓
-Step 1: Slack Send Message
+Node 1: Slack Send Message
   - Channel: #alerts
   - Text: "Workflow failed: {{ error.message }}"
 ```
@@ -105,9 +105,9 @@ Step 1: Slack Send Message
 ```
 Trigger: Schedule (daily at 9am)
   ↓
-Step 1: Query database for metrics
+Node 1: Query database for metrics
   ↓
-Step 2: Slack Send Message
+Node 2: Slack Send Message
   - Channel: #metrics
   - Text: "Daily Report: {{ step1.total }} orders, ${{ step1.revenue }} revenue"
 ```
@@ -119,7 +119,7 @@ Step 2: Slack Send Message
 ```
 Trigger: Webhook (form)
   ↓
-Step 1: Slack Send Message
+Node 1: Slack Send Message
   - Channel: #leads
   - Text: "New lead from {{ trigger.name }} ({{ trigger.email }})"
 ```

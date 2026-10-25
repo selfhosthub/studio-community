@@ -112,7 +112,7 @@ Compose a video from scenes containing images, video clips, and audio.
 ```
 Trigger: Photo album ready
   ↓
-Step 1: SHS Video Create
+Node 1: SHS Video Create
   - Scenes: (one per photo)
     - type: image
     - src: {{ photo.url }}
@@ -123,7 +123,7 @@ Step 1: SHS Video Create
   - Background audio: music.mp3
   - Quality: high
   ↓
-Step 2: Upload to storage
+Node 2: Upload to storage
 ```
 
 ### Podcast Video with Waveform
@@ -133,7 +133,7 @@ Step 2: Upload to storage
 ```
 Trigger: New podcast episode
   ↓
-Step 1: SHS Video Create
+Node 1: SHS Video Create
   - Scene:
     - Background image: podcast cover
     - Audio: {{ episode.audio_url }}
@@ -141,7 +141,7 @@ Step 1: SHS Video Create
   - Width: 1920
   - Height: 1080
   ↓
-Step 2: Upload to YouTube
+Node 2: Upload to YouTube
 ```
 
 ### Social Media Clip
@@ -151,7 +151,7 @@ Step 2: Upload to YouTube
 ```
 Trigger: Content request
   ↓
-Step 1: SHS Video Create
+Node 1: SHS Video Create
   - Width: 1080
   - Height: 1920
   - Scenes:
@@ -160,12 +160,12 @@ Step 1: SHS Video Create
     - CTA slide
   - Subtitles: karaoke style
   ↓
-Step 2: Post to platform
+Node 2: Post to platform
 ```
 
 ---
 
-## Multi-Step Workflows
+## Multi-Node Workflows
 
 > **Plus catalog:** Plus workflows and video walkthroughs come with a [SelfHost Innovators membership](https://www.skool.com/selfhostinnovators).
 
@@ -186,7 +186,7 @@ Localize videos efficiently:
 
 1. **Translate Script** - AI translation of the source script
 2. **Generate Voices** - SHS Audio TTS per language
-3. **Render Variants** - One video step per language, same scenes, swapped audio
+3. **Render Variants** - One video node per language, same scenes, swapped audio
 
 ### Batch Video Processing
 
@@ -338,7 +338,7 @@ Set `duration: -1` on images with audio in the group. The worker calculates disp
 
 ### Multi-Platform Pattern
 
-Pair scene groups with multiple video steps for different formats. One step renders 1920x1080 (YouTube), another renders 1080x1920 (TikTok/Reels), both consuming the same scene group data.
+Pair scene groups with multiple video nodes for different formats. One node renders 1920x1080 (YouTube), another renders 1080x1920 (TikTok/Reels), both consuming the same scene group data.
 
 For the full technical architecture (circular stack algorithm, processing pipeline, design decisions), see the video scene groups documentation in the main Studio repository's `docs/architecture/` directory.
 

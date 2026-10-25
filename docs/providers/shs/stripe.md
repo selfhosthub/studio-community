@@ -503,7 +503,7 @@ Stripe API limits:
 
 **Solution:**
 - Customer needs to complete 3D Secure authentication
-- Redirect the customer to the `next_action.redirect_to_url.url` on the Payment Intent; read it from Stripe, the step result stops at `client_secret`
+- Redirect the customer to the `next_action.redirect_to_url.url` on the Payment Intent; read it from Stripe, the node result stops at `client_secret`
 - Or use Stripe.js to handle authentication
 
 ### Customer not receiving receipts

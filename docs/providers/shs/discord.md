@@ -14,14 +14,14 @@ sent, so a Discord message cannot start a workflow.
 ## Setup
 
 Discord webhooks carry their own authentication in the URL, so there is no credential
-to configure. The webhook URL is a parameter on the step.
+to configure. The webhook URL is a parameter on the node.
 
 1. Open Discord and go to the channel you want to post to
 2. Click the gear icon (Edit Channel) > **Integrations**
 3. Click **Webhooks** > **New Webhook**
 4. Name the webhook and optionally set an avatar
 5. Click **Copy Webhook URL**
-6. In Studio, add a **Send Webhook Message** step and paste the URL into **Webhook URL**
+6. In Studio, add a **Send Webhook Message** node and paste the URL into **Webhook URL**
 
 The URL grants posting rights to that one channel. Treat it as a secret: anyone holding
 it can post. Delete the webhook in Discord to revoke it.
@@ -51,7 +51,7 @@ Post a message via webhook (no bot required).
 ```
 Trigger: Error detected
   ↓
-Step 1: Discord Send Webhook
+Node 1: Discord Send Webhook
   - Content: "Alert: Server CPU at 95%"
   - Username: "System Monitor"
 ```
@@ -63,7 +63,7 @@ Step 1: Discord Send Webhook
 ```
 Trigger: New blog post
   ↓
-Step 1: Discord Send Webhook
+Node 1: Discord Send Webhook
   - Content: "New post: {{ post.title }}\n{{ post.url }}"
 ```
 
@@ -74,7 +74,7 @@ Step 1: Discord Send Webhook
 ```
 Trigger: Schedule (daily at 9:55am)
   ↓
-Step 1: Discord Send Webhook
+Node 1: Discord Send Webhook
   - Content: "@here Standup in 5 minutes!"
 ```
 

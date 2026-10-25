@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/selfhosthub/studio-community/main/schemas/provider.schema.json",
   "slug": "shs/notion",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": "Notion",
   "description": "Connect to Notion workspaces for pages, databases, and knowledge management",
   "provider_type": "API",
@@ -53,174 +53,9 @@
     "Notion-Version": "2022-06-28"
   },
   "services": {
-    "notion_query_database": {
-      "display_name": "Query Database",
-      "description": "Search and filter items in a Notion database. Supports complex filtering, sorting, and pagination.",
-      "service_type": "PRODUCTIVITY",
-      "endpoint_url": "https://api.notion.com/v1/databases",
-      "path": "/{database_id}/query",
-      "method": "POST",
-      "requires_credentials": true,
-      "parameter_mapping": {
-        "path": [
-          "database_id"
-        ],
-        "body": [
-          "filter",
-          "sorts",
-          "start_cursor",
-          "page_size"
-        ]
-      },
-      "parameter_schema": {
-        "type": "object",
-        "required": [
-          "database_id"
-        ],
-        "properties": {
-          "database_id": {
-            "type": "string",
-            "title": "Database ID",
-            "description": "The ID of the database to query (32-character string, can include hyphens)",
-            "ui": {
-              "section": "basic",
-              "order": 1,
-              "placeholder": "abc123def456..."
-            }
-          },
-          "filter": {
-            "type": "object",
-            "title": "Filter",
-            "description": "Filter conditions to apply to the database query",
-            "ui": {
-              "section": "basic",
-              "order": 2,
-              "widget": "json-editor"
-            }
-          },
-          "sorts": {
-            "type": "array",
-            "title": "Sort",
-            "description": "Sort criteria for results",
-            "items": {
-              "type": "object",
-              "properties": {
-                "property": {
-                  "type": "string",
-                  "title": "Property Name"
-                },
-                "direction": {
-                  "type": "string",
-                  "enum": [
-                    "ascending",
-                    "descending"
-                  ],
-                  "default": "ascending"
-                }
-              }
-            },
-            "ui": {
-              "section": "options",
-              "order": 1
-            }
-          },
-          "start_cursor": {
-            "type": "string",
-            "title": "Start Cursor",
-            "description": "Pagination cursor from previous response",
-            "ui": {
-              "section": "options",
-              "order": 2
-            }
-          },
-          "page_size": {
-            "type": "integer",
-            "title": "Page Size",
-            "description": "Number of results to return (max 100)",
-            "default": 100,
-            "minimum": 1,
-            "maximum": 100,
-            "ui": {
-              "section": "options",
-              "order": 3
-            }
-          }
-        }
-      },
-      "result_schema": {
-        "type": "object",
-        "properties": {
-          "results": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "properties": {
-                  "type": "object"
-                },
-                "url": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "has_more": {
-            "type": "boolean"
-          },
-          "next_cursor": {
-            "type": "string"
-          }
-        }
-      },
-      "output_view": {
-        "type": "table",
-        "source": "results",
-        "columns": [
-          {
-            "key": "id",
-            "label": "Page ID"
-          },
-          {
-            "key": "properties",
-            "label": "Properties"
-          },
-          {
-            "key": "url",
-            "label": "URL"
-          }
-        ]
-      },
-      "example_parameters": {
-        "database_id": "abc123def456",
-        "page_size": 10
-      },
-      "ui_hints": {
-        "color": "#000000",
-        "icon": "database",
-        "sections": {
-          "basic": {
-            "title": "Basic",
-            "collapsed": false,
-            "order": 1
-          },
-          "options": {
-            "title": "Options",
-            "collapsed": true,
-            "order": 2
-          }
-        },
-        "categories": [
-          "productivity"
-        ]
-      }
-    },
     "notion_create_page": {
       "display_name": "Create Page",
       "description": "Create a new page in Notion. Can be a child of a page or database.",
-      "service_type": "PRODUCTIVITY",
       "endpoint_url": "https://api.notion.com/v1/pages",
       "path": "",
       "method": "POST",
@@ -437,10 +272,342 @@
         ]
       }
     },
+    "notion_get_page": {
+      "display_name": "Get Page",
+      "description": "Retrieve a page by ID, including its properties and metadata.",
+      "endpoint_url": "https://api.notion.com/v1/pages",
+      "path": "/{page_id}",
+      "method": "GET",
+      "requires_credentials": true,
+      "parameter_mapping": {
+        "path": [
+          "page_id"
+        ]
+      },
+      "parameter_schema": {
+        "type": "object",
+        "required": [
+          "page_id"
+        ],
+        "properties": {
+          "page_id": {
+            "type": "string",
+            "title": "Page ID",
+            "description": "The ID of the page to retrieve",
+            "ui": {
+              "section": "basic",
+              "order": 1
+            }
+          }
+        }
+      },
+      "result_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "properties": {
+            "type": "object"
+          },
+          "parent": {
+            "type": "object"
+          },
+          "url": {
+            "type": "string"
+          },
+          "created_time": {
+            "type": "string"
+          },
+          "last_edited_time": {
+            "type": "string"
+          }
+        }
+      },
+      "output_view": {
+        "type": "key_value",
+        "fields": [
+          {
+            "key": "url",
+            "label": "URL"
+          },
+          {
+            "key": "id",
+            "label": "Page ID"
+          },
+          {
+            "key": "properties",
+            "label": "Properties"
+          },
+          {
+            "key": "created_time",
+            "label": "Created"
+          },
+          {
+            "key": "last_edited_time",
+            "label": "Last Edited"
+          }
+        ]
+      },
+      "example_parameters": {
+        "page_id": "abc123def456"
+      },
+      "ui_hints": {
+        "color": "#000000",
+        "icon": "file-text",
+        "categories": [
+          "productivity"
+        ]
+      }
+    },
+    "notion_get_database": {
+      "display_name": "Get Database",
+      "description": "Retrieve database schema, including all properties and their configurations.",
+      "endpoint_url": "https://api.notion.com/v1/databases",
+      "path": "/{database_id}",
+      "method": "GET",
+      "requires_credentials": true,
+      "parameter_mapping": {
+        "path": [
+          "database_id"
+        ]
+      },
+      "parameter_schema": {
+        "type": "object",
+        "required": [
+          "database_id"
+        ],
+        "properties": {
+          "database_id": {
+            "type": "string",
+            "title": "Database ID",
+            "description": "The ID of the database to retrieve",
+            "ui": {
+              "section": "basic",
+              "order": 1
+            }
+          }
+        }
+      },
+      "result_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "properties": {
+            "type": "object",
+            "description": "Database schema with property definitions"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      },
+      "output_view": {
+        "type": "key_value",
+        "fields": [
+          {
+            "key": "id",
+            "label": "Database ID"
+          },
+          {
+            "key": "title",
+            "label": "Title"
+          },
+          {
+            "key": "properties",
+            "label": "Schema"
+          },
+          {
+            "key": "url",
+            "label": "URL"
+          }
+        ]
+      },
+      "example_parameters": {
+        "database_id": "abc123def456"
+      },
+      "ui_hints": {
+        "color": "#000000",
+        "icon": "database",
+        "categories": [
+          "productivity"
+        ]
+      }
+    },
+    "notion_query_database": {
+      "display_name": "Query Database",
+      "description": "Search and filter items in a Notion database. Supports complex filtering, sorting, and pagination.",
+      "endpoint_url": "https://api.notion.com/v1/databases",
+      "path": "/{database_id}/query",
+      "method": "POST",
+      "requires_credentials": true,
+      "parameter_mapping": {
+        "path": [
+          "database_id"
+        ],
+        "body": [
+          "filter",
+          "sorts",
+          "start_cursor",
+          "page_size"
+        ]
+      },
+      "parameter_schema": {
+        "type": "object",
+        "required": [
+          "database_id"
+        ],
+        "properties": {
+          "database_id": {
+            "type": "string",
+            "title": "Database ID",
+            "description": "The ID of the database to query (32-character string, can include hyphens)",
+            "ui": {
+              "section": "basic",
+              "order": 1,
+              "placeholder": "abc123def456..."
+            }
+          },
+          "filter": {
+            "type": "object",
+            "title": "Filter",
+            "description": "Filter conditions to apply to the database query",
+            "ui": {
+              "section": "basic",
+              "order": 2,
+              "widget": "json-editor"
+            }
+          },
+          "sorts": {
+            "type": "array",
+            "title": "Sort",
+            "description": "Sort criteria for results",
+            "items": {
+              "type": "object",
+              "properties": {
+                "property": {
+                  "type": "string",
+                  "title": "Property Name"
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "ascending",
+                    "descending"
+                  ],
+                  "default": "ascending"
+                }
+              }
+            },
+            "ui": {
+              "section": "options",
+              "order": 1
+            }
+          },
+          "start_cursor": {
+            "type": "string",
+            "title": "Start Cursor",
+            "description": "Pagination cursor from previous response",
+            "ui": {
+              "section": "options",
+              "order": 2
+            }
+          },
+          "page_size": {
+            "type": "integer",
+            "title": "Page Size",
+            "description": "Number of results to return (max 100)",
+            "default": 100,
+            "minimum": 1,
+            "maximum": 100,
+            "ui": {
+              "section": "options",
+              "order": 3
+            }
+          }
+        }
+      },
+      "result_schema": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "properties": {
+                  "type": "object"
+                },
+                "url": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "has_more": {
+            "type": "boolean"
+          },
+          "next_cursor": {
+            "type": "string"
+          }
+        }
+      },
+      "output_view": {
+        "type": "table",
+        "source": "results",
+        "columns": [
+          {
+            "key": "id",
+            "label": "Page ID"
+          },
+          {
+            "key": "properties",
+            "label": "Properties"
+          },
+          {
+            "key": "url",
+            "label": "URL"
+          }
+        ]
+      },
+      "example_parameters": {
+        "database_id": "abc123def456",
+        "page_size": 10
+      },
+      "ui_hints": {
+        "color": "#000000",
+        "icon": "database",
+        "sections": {
+          "basic": {
+            "title": "Basic",
+            "collapsed": false,
+            "order": 1
+          },
+          "options": {
+            "title": "Options",
+            "collapsed": true,
+            "order": 2
+          }
+        },
+        "categories": [
+          "productivity"
+        ]
+      }
+    },
     "notion_update_page": {
       "display_name": "Update Page",
       "description": "Update an existing page's properties.",
-      "service_type": "PRODUCTIVITY",
       "endpoint_url": "https://api.notion.com/v1/pages",
       "path": "/{page_id}",
       "method": "PATCH",
@@ -569,182 +736,9 @@
         ]
       }
     },
-    "notion_get_page": {
-      "display_name": "Get Page",
-      "description": "Retrieve a page by ID, including its properties and metadata.",
-      "service_type": "PRODUCTIVITY",
-      "endpoint_url": "https://api.notion.com/v1/pages",
-      "path": "/{page_id}",
-      "method": "GET",
-      "requires_credentials": true,
-      "parameter_mapping": {
-        "path": [
-          "page_id"
-        ]
-      },
-      "parameter_schema": {
-        "type": "object",
-        "required": [
-          "page_id"
-        ],
-        "properties": {
-          "page_id": {
-            "type": "string",
-            "title": "Page ID",
-            "description": "The ID of the page to retrieve",
-            "ui": {
-              "section": "basic",
-              "order": 1
-            }
-          }
-        }
-      },
-      "result_schema": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "properties": {
-            "type": "object"
-          },
-          "parent": {
-            "type": "object"
-          },
-          "url": {
-            "type": "string"
-          },
-          "created_time": {
-            "type": "string"
-          },
-          "last_edited_time": {
-            "type": "string"
-          }
-        }
-      },
-      "output_view": {
-        "type": "key_value",
-        "fields": [
-          {
-            "key": "url",
-            "label": "URL"
-          },
-          {
-            "key": "id",
-            "label": "Page ID"
-          },
-          {
-            "key": "properties",
-            "label": "Properties"
-          },
-          {
-            "key": "created_time",
-            "label": "Created"
-          },
-          {
-            "key": "last_edited_time",
-            "label": "Last Edited"
-          }
-        ]
-      },
-      "example_parameters": {
-        "page_id": "abc123def456"
-      },
-      "ui_hints": {
-        "color": "#000000",
-        "icon": "file-text",
-        "categories": [
-          "productivity"
-        ]
-      }
-    },
-    "notion_get_database": {
-      "display_name": "Get Database",
-      "description": "Retrieve database schema, including all properties and their configurations.",
-      "service_type": "PRODUCTIVITY",
-      "endpoint_url": "https://api.notion.com/v1/databases",
-      "path": "/{database_id}",
-      "method": "GET",
-      "requires_credentials": true,
-      "parameter_mapping": {
-        "path": [
-          "database_id"
-        ]
-      },
-      "parameter_schema": {
-        "type": "object",
-        "required": [
-          "database_id"
-        ],
-        "properties": {
-          "database_id": {
-            "type": "string",
-            "title": "Database ID",
-            "description": "The ID of the database to retrieve",
-            "ui": {
-              "section": "basic",
-              "order": 1
-            }
-          }
-        }
-      },
-      "result_schema": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "title": {
-            "type": "array",
-            "items": {
-              "type": "object"
-            }
-          },
-          "properties": {
-            "type": "object",
-            "description": "Database schema with property definitions"
-          },
-          "url": {
-            "type": "string"
-          }
-        }
-      },
-      "output_view": {
-        "type": "key_value",
-        "fields": [
-          {
-            "key": "id",
-            "label": "Database ID"
-          },
-          {
-            "key": "title",
-            "label": "Title"
-          },
-          {
-            "key": "properties",
-            "label": "Schema"
-          },
-          {
-            "key": "url",
-            "label": "URL"
-          }
-        ]
-      },
-      "example_parameters": {
-        "database_id": "abc123def456"
-      },
-      "ui_hints": {
-        "color": "#000000",
-        "icon": "database",
-        "categories": [
-          "productivity"
-        ]
-      }
-    },
     "notion_append_block_children": {
       "display_name": "Append Block Children",
       "description": "Append content blocks to a page or block. Use to add paragraphs, headings, lists, etc.",
-      "service_type": "PRODUCTIVITY",
       "endpoint_url": "https://api.notion.com/v1/blocks",
       "path": "/{block_id}/children",
       "method": "PATCH",
@@ -843,7 +837,6 @@
     "notion_search": {
       "display_name": "Search",
       "description": "Search all pages and databases the integration has access to.",
-      "service_type": "PRODUCTIVITY",
       "endpoint_url": "https://api.notion.com/v1/search",
       "path": "",
       "method": "POST",

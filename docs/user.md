@@ -11,9 +11,9 @@ If you just want to *get something running*, start at **Your first workflow**.
 Most people come here to do one of these:
 
 - **Build your first workflow** → [Your first workflow](#your-first-workflow)
-- **Use an existing credential in a step** → [Use a credential](#use-a-credential)
+- **Use an existing credential in a node** → [Use a credential](#use-a-credential)
 - **See why a run failed** → [Debug a failed run](#debug-a-failed-run)
-- **Retry a failed step** → [Retry and rerun](#retry-and-rerun)
+- **Retry a failed node** → [Retry and rerun](#retry-and-rerun)
 - **Find files created by a workflow** → [Files](#files)
 
 ---
@@ -25,7 +25,7 @@ Studio is built around a simple loop:
 **Template → Workflow → Instance**
 
 - **Template**: a reusable workflow definition (often shared)
-- **Workflow**: your configured version (steps + settings + credentials)
+- **Workflow**: your configured version (nodes + settings + credentials)
 - **Instance**: one run of a workflow (results, logs, files, errors)
 
 You don’t need to memorize this. You’ll feel it after your first run.
@@ -42,18 +42,18 @@ Go to **Workflows → Create New** (`/workflows/create`) and choose **From Scrat
 
 Give it a name like **My First Workflow**.
 
-### 2) Add one step
+### 2) Add one node
 
-Open the editor (`/workflows/{id}/edit`) and click **+ Add Step**.
+Open the editor (`/workflows/{id}/edit`) and click **+ Add Node**.
 
 Pick:
 - **Service type** (what kind of thing you want to do)
 - **Provider** (who offers it)
 - **Service** (the exact action)
 
-**Tip:** start with the **Core** provider if you see it. Core steps are built-in and usually don’t require API keys.
+**Tip:** start with the **Core** provider if you see it. Core nodes are built-in and usually don’t require API keys.
 
-### 3) Configure the step
+### 3) Configure the node
 
 Fill in the required fields (marked with `*`). Leave everything else alone for now.
 
@@ -61,12 +61,12 @@ Fill in the required fields (marked with `*`). Leave everything else alone for n
 
 Click **Save Workflow**, then **Run**.
 
-You’ll land on the instance view (`/instances/{id}`) where you can watch each step execute.
+You’ll land on the instance view (`/instances/{id}`) where you can watch each node execute.
 
 ### What “good” looks like
 
-- The instance moves through steps and finishes as **Completed**
-- Each step shows a result payload (even if it’s small)
+- The instance moves through nodes and finishes as **Completed**
+- Each node shows a result payload (even if it’s small)
 
 If you hit **No credentials configured**, that’s normal - it means you chose a provider that needs an API key. Next section.
 
@@ -79,17 +79,17 @@ Studio has two related concepts:
 - **Provider credentials**: a login for an external service (API keys, OAuth, etc.)
 - **Organization secrets**: reusable values like tokens, URLs, or shared secrets
 
-Both are managed by your org admin. As a user you can browse what already exists at `/secrets` and pick from those values when configuring a step, but you can't create, reveal, or modify them. If a step needs a credential or secret that isn't there yet, ask your admin to add it.
+Both are managed by your org admin. As a user you can browse what already exists at `/secrets` and pick from those values when configuring a node, but you can't create, reveal, or modify them. If a node needs a credential or secret that isn't there yet, ask your admin to add it.
 
 ### Use a credential
 
-In a step configuration panel, the credential picker lets you choose from existing provider credentials your admin has set up. Pick one and save the step.
+In a node configuration panel, the credential picker lets you choose from existing provider credentials your admin has set up. Pick one and save the node.
 
-If a step shows **"No credentials configured"**, ask your admin to add a credential for that provider, then run the workflow again.
+If a node shows **"No credentials configured"**, ask your admin to add a credential for that provider, then run the workflow again.
 
-### Use a secret inside a step
+### Use a secret inside a node
 
-In a step configuration panel, look for places where you can provide a value via mapping.
+In a node configuration panel, look for places where you can provide a value via mapping.
 
 Common patterns:
 - A field lets you select **Secret** / **From secrets**
@@ -114,15 +114,15 @@ Workflows are where you build the automation.
 - **Save** updates the workflow you’re editing
 - **Save As** makes a copy (best way to experiment without breaking a working workflow)
 
-### Step modes: Enabled, Skip, Stop
+### Node modes: Enabled, Skip, Stop
 
 Use these when you’re debugging:
 
 - **Enabled**: runs normally
-- **Skip**: bypass the step (data flows through)
+- **Skip**: bypass the node (data flows through)
 - **Stop**: run up to this point, then stop
 
-If your workflow fails halfway through, setting the failing step to **Skip** is often the quickest way to validate the rest of the flow.
+If your workflow fails halfway through, setting the failing node to **Skip** is often the quickest way to validate the rest of the flow.
 
 ---
 
@@ -136,7 +136,7 @@ Click **Run** in the workflow editor or from the instance list. The workflow sta
 
 ### Form
 
-If any step parameter is mapped to a form input, or if an AI prompt has variables, Studio shows a form before the workflow runs. You fill it out and click Submit (the button label may vary - e.g. "Create Video"). The workflow does not start until you submit the form. This is the same mechanism that powers the Experience View - the form is the trigger.
+If any node parameter is mapped to a form input, or if an AI prompt has variables, Studio shows a form before the workflow runs. You fill it out and click Submit (the button label may vary - e.g. "Create Video"). The workflow does not start until you submit the form. This is the same mechanism that powers the Experience View - the form is the trigger.
 
 ### Webhook
 
@@ -172,29 +172,29 @@ If the webhook still doesn't fire, ask your admin to verify it's enabled and the
 
 ---
 
-## Mapping data between steps
+## Mapping data between nodes
 
-This is how workflows become real automation: step outputs feed the next step.
+This is how workflows become real automation: node outputs feed the next node.
 
 ### The idea
 
-Step A produces output (like an image URL). Step B uses that output as input (upload the image).
+Node A produces output (like an image URL). Node B uses that output as input (upload the image).
 
 ### Where to map values
 
-In the step configuration panel, find **Input Mappings** (or mapping controls next to fields).
+In the node configuration panel, find **Input Mappings** (or mapping controls next to fields).
 
 Typical mapping sources:
 - **Static value**: type it in
-- **From previous step**: choose an output field
+- **From previous node**: choose an output field
 - **Form input**: ask the user at run time (if supported)
 
 ### Debug mapping problems
 
-If a step fails with “invalid parameters”:
+If a node fails with “invalid parameters”:
 - Confirm required fields are mapped
 - Confirm types match (string vs number vs object)
-- Check the instance detail to see what the step actually received
+- Check the instance detail to see what the node actually received
 
 ---
 
@@ -204,8 +204,8 @@ You can request to publish a working workflow so others in your org can use it. 
 
 Before requesting:
 - Start from a workflow that runs cleanly end-to-end
-- Clean up step names and descriptions
-- Make sure no hardcoded sensitive values are baked into step config (use credentials and secrets instead)
+- Clean up node names and descriptions
+- Make sure no hardcoded sensitive values are baked into node config (use credentials and secrets instead)
 
 Submit the publish request from the workflow editor. Your admin will review and approve or send it back with feedback.
 
@@ -224,10 +224,10 @@ Every time you click **Run**, Studio creates an **Instance**.
 
 When something fails:
 1. Open the instance
-2. Find the first red step/job
+2. Find the first red node/job
 3. Open its error details
-4. Check inputs (what the step received)
-5. Check outputs from the previous step (what it produced)
+4. Check inputs (what the node received)
+5. Check outputs from the previous node (what it produced)
 
 ### Debug a failed run
 
@@ -238,11 +238,11 @@ Most failures fall into a few buckets:
 
 - **Credential expired or revoked** (e.g., OAuth token expired, API key rotated)
   - Ask your admin to update or reauthorize the credential
-  - Go back to the failed instance and rerun the failed step - no need to start a new run
+  - Go back to the failed instance and rerun the failed node - no need to start a new run
 
 - **Invalid parameters**
   - A required field is missing or the value type is wrong
-  - Fix step config or mappings
+  - Fix node config or mappings
 
 - **Timeout**
   - External service is slow or unavailable
@@ -258,23 +258,23 @@ You don't need to start a new run when something fails. You can fix the problem 
 
 You'll typically see actions like:
 
-- **Retry job**: reruns just the failed step
-- **Rerun only**: reruns a step (even if completed)
-- **Rerun and continue**: reruns a step and downstream steps
+- **Retry job**: reruns just the failed node
+- **Rerun only**: reruns a node (even if completed)
+- **Rerun and continue**: reruns a node and downstream nodes
 
 Use **Retry job** for flaky network/provider issues.
 Use **Rerun and continue** after you change configuration or credentials.
 
 ### Recover from a credential failure
 
-This is a common scenario: a step fails because an OAuth token expired or an API key was revoked.
+This is a common scenario: a node fails because an OAuth token expired or an API key was revoked.
 
-1. Note which step failed and the error (usually an auth/credential error)
+1. Note which node failed and the error (usually an auth/credential error)
 2. Ask your admin to reauthorize or update the credential
 3. Go back to the failed instance
-4. Click **Rerun** on the failed step
+4. Click **Rerun** on the failed node
 
-The step runs with the updated credential. All previous steps keep their results - nothing is lost or re-executed.
+The node runs with the updated credential. All previous nodes keep their results - nothing is lost or re-executed.
 
 ### Delete an instance
 
@@ -288,7 +288,7 @@ You can browse and run instances across the org, but you can only delete the one
 **What gets removed:**
 - All output files (images, video, audio, documents)
 - All thumbnails
-- All database records (steps, jobs, resources)
+- All database records (nodes, jobs, resources)
 - The instance directory on disk
 
 This is permanent and cannot be undone. If you need to keep any files, download them before deleting.
@@ -313,12 +313,12 @@ Respond to the prompt to resume the workflow. If you don't respond, the workflow
 
 There are two core human-in-the-loop patterns:
 
-- **Approval** - the workflow pauses and asks you to approve or reject before it continues. Common for review gates (e.g. reviewing generated images before they're used in the next step).
+- **Approval** - the workflow pauses and asks you to approve or reject before it continues. Common for review gates (e.g. reviewing generated images before they're used in the next node).
 - **Notify** - the workflow sends a notification that requires acknowledgment. You confirm you've seen it and the workflow moves on.
 
 ### Inside the Experience View
 
-Human-in-the-loop steps also appear inside the Experience View as a "decisions" phase. You may see image pickers, confirmation prompts, or approval dialogs as part of an otherwise seamless experience.
+Human-in-the-loop nodes also appear inside the Experience View as a "decisions" phase. You may see image pickers, confirmation prompts, or approval dialogs as part of an otherwise seamless experience.
 
 ### Troubleshooting
 
@@ -342,8 +342,8 @@ Workflows can generate or download files, and Studio keeps them in one place.
 ### If files aren’t showing up
 
 Check:
-- Did the workflow step actually create/download a file?
-- Did the instance complete that step successfully?
+- Did the workflow node actually create/download a file?
+- Did the instance complete that node successfully?
 - Are you in the right organization?
 
 ---
@@ -356,7 +356,7 @@ Notifications help you keep track of what changed and what failed.
 
 Typical categories:
 - workflow events
-- job/step failures
+- job/node failures
 - system events
 - security/billing (if enabled)
 

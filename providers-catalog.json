@@ -1,11 +1,11 @@
 {
   "$schema": "https://raw.githubusercontent.com/selfhosthub/studio-community/main/schemas/providers-catalog.schema.json",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "packages": [
     {
       "id": "shs/core",
       "display_name": "Core",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "tier": "community",
       "category": "flow",
       "description": "Built-in workflow utilities for data transformation, control flow, HTTP requests, notifications, and logging",
@@ -24,7 +24,7 @@
     {
       "id": "shs/openai",
       "display_name": "OpenAI",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "tier": "community",
       "category": "ai",
       "description": "AI models for chat completion, embeddings, and image generation",
@@ -40,7 +40,7 @@
     {
       "id": "shs/leonardo",
       "display_name": "Leonardo",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "tier": "community",
       "category": "ai",
       "description": "AI-powered image generation with Leonardo",
@@ -54,7 +54,7 @@
     {
       "id": "shs/json2video",
       "display_name": "JSON2Video",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "tier": "community",
       "category": "ai",
       "description": "Programmatic video generation with JSON2Video API",
@@ -69,7 +69,7 @@
     {
       "id": "shs/youtube",
       "display_name": "YouTube",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "tier": "community",
       "category": "social_media",
       "description": "YouTube integration for video management, search, playlists, comments, and analytics",
@@ -91,7 +91,7 @@
     {
       "id": "shs/comfyui",
       "display_name": "Self-Host Studio ComfyUI",
-      "version": "1.2.2",
+      "version": "1.2.3",
       "tier": "community",
       "category": "ai",
       "description": "Self-hosted AI image generation with ComfyUI (Flux.1 Schnell, Flux 2 Klein)",
@@ -106,7 +106,7 @@
     {
       "id": "shs/video",
       "display_name": "Self-Host Studio Video",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "tier": "community",
       "category": "ai",
       "description": "Self-hosted video processing with FFmpeg and Whisper STT",
@@ -120,7 +120,7 @@
     {
       "id": "shs/audio",
       "display_name": "Self-Host Studio Audio",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "tier": "community",
       "category": "ai",
       "description": "Self-hosted text-to-speech with Chatterbox TTS and voice cloning",
@@ -135,7 +135,7 @@
     {
       "id": "shs/tiktok",
       "display_name": "TikTok",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "tier": "community",
       "category": "social_media",
       "description": "TikTok integration for video/photo publishing, comments, and analytics",
@@ -155,7 +155,7 @@
     {
       "id": "shs/claude",
       "display_name": "Claude",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "tier": "community",
       "category": "ai",
       "description": "Anthropic's Claude AI models for chat, analysis, and tool use",
@@ -170,7 +170,7 @@
     {
       "id": "shs/gemini",
       "display_name": "Gemini",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "tier": "community",
       "category": "ai",
       "description": "Google's Gemini AI models for chat, multimodal understanding, and function calling",
@@ -186,7 +186,7 @@
     {
       "id": "shs/perplexity",
       "display_name": "Perplexity",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "tier": "community",
       "category": "ai",
       "description": "Perplexity AI search-augmented language models with built-in web citations",
@@ -200,7 +200,7 @@
     {
       "id": "shs/google",
       "display_name": "Google",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "tier": "community",
       "category": "productivity",
       "description": "Google Workspace integration for Sheets, Drive, and Gmail",
@@ -216,7 +216,7 @@
     {
       "id": "shs/notion",
       "display_name": "Notion",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "tier": "community",
       "category": "productivity",
       "description": "Connect to Notion workspaces for pages, databases, and knowledge management",
@@ -235,7 +235,7 @@
     {
       "id": "shs/trello",
       "display_name": "Trello",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "tier": "community",
       "category": "productivity",
       "description": "Project management with boards, lists, and cards",
@@ -253,7 +253,7 @@
     {
       "id": "shs/stripe",
       "display_name": "Stripe",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "tier": "community",
       "category": "productivity",
       "description": "Payment processing with customers, charges, and subscriptions",
@@ -271,7 +271,7 @@
     {
       "id": "shs/typeform",
       "display_name": "Typeform",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "tier": "community",
       "category": "productivity",
       "description": "Form responses and survey data from Typeform",
@@ -288,7 +288,7 @@
     {
       "id": "shs/slack",
       "display_name": "Slack",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "tier": "community",
       "category": "communication",
       "description": "Send messages to Slack channels",
@@ -302,7 +302,7 @@
     {
       "id": "shs/discord",
       "display_name": "Discord",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "tier": "community",
       "category": "communication",
       "description": "Send messages to Discord channels via webhooks",
@@ -316,7 +316,7 @@
     {
       "id": "shs/telegram",
       "display_name": "Telegram",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "tier": "community",
       "category": "communication",
       "description": "Messaging and bot automation for Telegram",
@@ -334,7 +334,7 @@
     {
       "id": "shs/instagram",
       "display_name": "Instagram",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "tier": "community",
       "category": "social_media",
       "description": "Instagram integration for content publishing, insights, hashtags, and business discovery",
@@ -356,7 +356,7 @@
     {
       "id": "shs/twilio",
       "display_name": "Twilio",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "tier": "community",
       "category": "communication",
       "description": "SMS, WhatsApp, and voice call automation via Twilio",
@@ -374,7 +374,7 @@
     {
       "id": "shs/airtable",
       "display_name": "Airtable",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "tier": "community",
       "category": "data",
       "description": "Database and spreadsheet platform for managing structured data",

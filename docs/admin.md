@@ -142,7 +142,7 @@ Use this for provider authentication (most common reason workflows fail early).
 4. Enter what it asks for (API key / OAuth / etc.)
 5. Save
 
-If a user sees **“No credentials configured”** in a step, this is the fix most of the time.
+If a user sees **“No credentials configured”** in a node, this is the fix most of the time.
 
 ### Rotate a secret or credential
 
@@ -161,7 +161,7 @@ Safe rotation sequence:
 
 ### Reveal, edit, and delete
 
-Admins can reveal a credential's value, edit it, or delete it from `/secrets`. Regular users cannot - they can pick an existing credential when configuring a workflow step, but cannot view its value or modify it.
+Admins can reveal a credential's value, edit it, or delete it from `/secrets`. Regular users cannot - they can pick an existing credential when configuring a workflow node, but cannot view its value or modify it.
 
 ### Expiration and hygiene
 
@@ -178,7 +178,7 @@ Workflows can start in several ways. Understanding the trigger types helps you c
 ### Trigger types
 
 - **Manual** - a user clicks Run. The workflow starts immediately.
-- **Form** - if any step parameter uses form mapping, or if an AI prompt has variables, Studio presents a form before the workflow runs.
+- **Form** - if any node parameter uses form mapping, or if an AI prompt has variables, Studio presents a form before the workflow runs.
 - **Webhook** - an external system sends an HTTP request to trigger the workflow. See [Webhooks](#webhooks) for setup and authentication details.
 - **Schedule** - the workflow runs automatically on a time interval.
 - **Event** - the workflow runs when a specific event occurs in a connected provider (e.g. a new record, a form submission).
@@ -202,7 +202,7 @@ Some workflows can be triggered by events from connected providers. Configuratio
 
 ### Human-in-the-loop (admin view)
 
-Admins can see paused instances in the instance list. If an instance is stuck in a waiting state, it may be waiting for a human action (an approval step or notification acknowledgment). Admins can view and respond to approval steps on behalf of users, or cancel the instance if it's stalled.
+Admins can see paused instances in the instance list. If an instance is stuck in a waiting state, it may be waiting for a human action (an approval node or notification acknowledgment). Admins can view and respond to approval nodes on behalf of users, or cancel the instance if it's stalled.
 
 ---
 
@@ -323,7 +323,7 @@ Only terminal instances (completed, failed, or cancelled) can be deleted. Runnin
 **What gets permanently removed:**
 - All output files (images, video, audio, documents)
 - All thumbnails
-- All database records (steps, jobs, queue entries, resources)
+- All database records (nodes, jobs, queue entries, resources)
 - The instance directory on disk
 
 Regular users can only delete instances they created. Admins can delete any instance in the organization.

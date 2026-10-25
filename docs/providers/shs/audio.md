@@ -69,7 +69,7 @@ Faster TTS with the 350M parameter turbo model. Supports paralinguistic tags for
 ```
 Trigger: Manual
   |
-Step 1: Text to Speech
+Node 1: Text to Speech
   - Text: "Welcome to our product demo."
   - Exaggeration: 0.5
 ```
@@ -81,10 +81,10 @@ Step 1: Text to Speech
 ```
 Trigger: Manual (topic input)
   |
-Step 1: Claude/OpenAI
+Node 1: Claude/OpenAI
   - Generate narration script from topic
   |
-Step 2: Text to Speech
+Node 2: Text to Speech
   - Text: {{ step1.content }}
 ```
 
@@ -95,7 +95,7 @@ Step 2: Text to Speech
 ```
 Trigger: Manual
   |
-Step 1: Text to Speech
+Node 1: Text to Speech
   - Text: "Your custom narration here"
   - Audio Prompt Path: /path/to/reference-voice.wav
   - Exaggeration: 0.3
@@ -103,7 +103,7 @@ Step 1: Text to Speech
 
 ---
 
-## Multi-Step Workflows
+## Multi-Node Workflows
 
 > **Plus catalog:** Plus workflows and video walkthroughs come with a [SelfHost Innovators membership](https://www.skool.com/selfhostinnovators).
 

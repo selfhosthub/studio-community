@@ -79,19 +79,19 @@ Analyze images by sending them as base64 or URLs. All Claude 3+ models support v
 ```
 Trigger: Incoming Webhook (helpdesk or form)
   |
-Step 1: Chat (Messages API)
+Node 1: Chat (Messages API)
   - System: "Classify this ticket as billing, bug, or how-to.
     Return JSON with category, urgency and a two-sentence summary."
   - Messages: {{ trigger.body }}
   |
-Step 2: Chat (Messages API)
+Node 2: Chat (Messages API)
   - System: "Draft a reply in the voice of our support team."
   - Messages: {{ step1.result }}
   |
-Step 3: Wait for Approval
+Node 3: Wait for Approval
   - An agent approves or rejects the draft
   |
-Step 4: Send Notification
+Node 4: Send Notification
   - Body: {{ step2.result }}
 ```
 
@@ -102,16 +102,16 @@ Step 4: Send Notification
 ```
 Trigger: Incoming Webhook
   |
-Step 1: Vision Analysis
+Node 1: Vision Analysis
   - Messages: the screenshot, with "Describe what is on screen,
     quote any visible error text, and name the screen."
   |
-Step 2: Chat (Messages API)
+Node 2: Chat (Messages API)
   - System: "Write a bug report: title, steps to reproduce,
     expected, actual. Use only what the description states."
   - Messages: {{ step1.result }}
   |
-Step 3: Send Notification
+Node 3: Send Notification
 ```
 
 ### Weekly Content Digest
@@ -121,22 +121,22 @@ Step 3: Send Notification
 ```
 Trigger: Schedule, weekly
   |
-Step 1: HTTP Request
+Node 1: HTTP Request
   - Pull the week's items from your own endpoint
   |
-Step 2: Run Once Per Item
+Node 2: Run Once Per Item
   - Chat (Messages API) summarizes each item in two sentences
   |
-Step 3: Chat (Messages API)
+Node 3: Chat (Messages API)
   - System: "Assemble these summaries into one digest, ranked
     by importance."
   |
-Step 4: Send Notification
+Node 4: Send Notification
 ```
 
 ---
 
-## Multi-Step Workflows
+## Multi-Node Workflows
 
 > **Plus catalog:** Plus workflows and video walkthroughs come with a [SelfHost Innovators membership](https://www.skool.com/selfhostinnovators).
 

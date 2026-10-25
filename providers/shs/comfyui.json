@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/selfhosthub/studio-community/main/schemas/provider.schema.json",
   "slug": "shs/comfyui",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "name": "Self-Host Studio ComfyUI",
   "description": "Self-hosted AI image generation with ComfyUI (Flux Schnell)",
   "provider_type": "INTERNAL",
@@ -23,7 +23,6 @@
     "comfyui_txt2img": {
       "display_name": "Text to Image",
       "description": "AI image generation with Flux models (Schnell for speed, Klein 4B for quality). Each package needs its own model files, and the Schnell GGUF package also needs the ComfyUI-GGUF custom node: see Docs > Providers > Self-Host Studio ComfyUI for the file list and download links.",
-      "service_type": "AI",
       "path": null,
       "method": "POST",
       "requires_credentials": false,
@@ -643,7 +642,6 @@
     "comfyui_imgedit": {
       "display_name": "Image Edit",
       "description": "Edit and transform images using Flux.2 Klein 4B model with text prompts. Needs the Klein 4B model files: see Docs > Providers > Self-Host Studio ComfyUI for the file list and download links.",
-      "service_type": "AI",
       "path": null,
       "method": "POST",
       "requires_credentials": false,
@@ -658,12 +656,12 @@
           "image": {
             "type": "string",
             "title": "Source Image",
-            "description": "URL or path to the image to edit. Map from a previous step's output or enter a URL.",
+            "description": "URL or path to the image to edit. Map from a previous node's output or enter a URL.",
             "format": "uri",
             "ui": {
               "section": "basic",
               "order": 1,
-              "placeholder": "https://example.com/image.png or map from previous step"
+              "placeholder": "https://example.com/image.png or map from previous node"
             }
           },
           "prompt": {

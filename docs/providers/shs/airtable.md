@@ -118,7 +118,7 @@ Get table and field definitions for a base.
 ```
 Trigger: Webhook (form submission)
   ↓
-Step 1: Airtable Create Records
+Node 1: Airtable Create Records
   - Base: Lead Database
   - Table: Submissions
   - Records:
@@ -135,11 +135,11 @@ Step 1: Airtable Create Records
 ```
 Trigger: Schedule (daily at 9am)
   ↓
-Step 1: Airtable List Records
+Node 1: Airtable List Records
   - Table: Orders
   - Filter: {Created} >= TODAY() - 1
   ↓
-Step 2: Send Email
+Node 2: Send Email
   - Subject: "Daily Order Report"
   - Body: "{{ step1.records.length }} orders yesterday"
 ```
@@ -151,10 +151,10 @@ Step 2: Send Email
 ```
 Trigger: Incoming Webhook (posted by an Airtable automation)
   ↓
-Step 1: Check conditions
+Node 1: Check conditions
   - If all subtasks complete
   ↓
-Step 2: Airtable Update Records
+Node 2: Airtable Update Records
   - Record: {{ trigger.record_id }}
   - Status: "Complete"
   - Completed Date: {{ now() }}
@@ -162,7 +162,7 @@ Step 2: Airtable Update Records
 
 ---
 
-## Multi-Step Workflows
+## Multi-Node Workflows
 
 > **Plus catalog:** Plus workflows and video walkthroughs come with a [SelfHost Innovators membership](https://www.skool.com/selfhostinnovators).
 

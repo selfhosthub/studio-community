@@ -1,7 +1,7 @@
 {
   "id": "shs/scene-designer",
   "display_name": "Scene Content Designer",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "tier": "community",
   "category": "story_generation",
   "description": "Decomposes a narrated story into structured scenes with narration text and AI image generation prompts, with configurable style constraints. Returns JSON.",
@@ -38,7 +38,7 @@
       "role": "user"
     },
     {
-      "text": "Terms to avoid depicting in image prompts:\n{{ negative_prompt }}\nDo not describe any of these elements visually. If the narrative involves these subjects, use metaphorical or abstract imagery instead.",
+      "text": "{% if negative_prompt %}Terms to avoid depicting in image prompts:\n{{ negative_prompt }}\nDo not describe any of these elements visually. If the narrative involves these subjects, use metaphorical or abstract imagery instead.{% endif %}",
       "variable": "negative_prompt",
       "order": 5,
       "role": "user"
@@ -50,7 +50,7 @@
       "role": "user"
     },
     {
-      "text": "Write all image prompt text in {{ image_prompt_language | language_name }}. This applies to the image prompts only. Narration keeps the language it was given.",
+      "text": "{% if image_prompt_language %}Write all image prompt text in {{ image_prompt_language | language_name }}. This applies to the image prompts only. Narration keeps the language it was given.{% endif %}",
       "variable": "image_prompt_language",
       "order": 7,
       "role": "user"
@@ -78,7 +78,8 @@
         "5",
         "7"
       ],
-      "default": "5"
+      "default": "5",
+      "required": true
     },
     {
       "name": "prompts_per_scene",
@@ -89,7 +90,8 @@
         "2",
         "3"
       ],
-      "default": "3"
+      "default": "3",
+      "required": true
     },
     {
       "name": "language",
@@ -137,7 +139,8 @@
         "Swedish",
         "Turkish"
       ],
-      "default": "en"
+      "default": "en",
+      "required": true
     },
     {
       "name": "image_prompt_language",
@@ -195,7 +198,8 @@
       "label": "Negative Prompt",
       "type": "string",
       "options": null,
-      "default": ""
+      "default": "",
+      "required": false
     },
     {
       "name": "story_text",

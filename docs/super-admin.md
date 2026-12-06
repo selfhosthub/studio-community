@@ -9,6 +9,7 @@ Choose **Docker Compose** for simplest setup, **Kubernetes** for scaling. Add **
 ## Common tasks
 
 - Get Studio running fast → [Quick start](#quick-start)
+- Finish a new deployment's setup → [Setup checklist](#setup-checklist)
 - Pick a deployment style → [Deployment choices](#deployment-choices)
 - Generate required secrets → [Generate secrets](#generate-secrets)
 - Put Studio behind TLS → [TLS and reverse proxy](#tls-and-reverse-proxy)
@@ -21,6 +22,8 @@ Choose **Docker Compose** for simplest setup, **Kubernetes** for scaling. Add **
 - Add GPU workers → [RunPod Serverless](#runpod-serverless)
 - Set up custom domains → [Custom domains](#custom-domains)
 - Configure OAuth (Google/GitHub) → [OAuth integrations](#oauth-integrations)
+- Add a sales page or replace the home page → [Site pages](#site-pages)
+- Charge organizations for plans → [Billing and plans](#billing-and-plans)
 - Troubleshoot common outages → [Troubleshooting](#troubleshooting)
 
 ---
@@ -148,6 +151,94 @@ If you do only one thing from this guide, do this:
 5. Add monitoring/alerts for health endpoints
 
 Everything else is optimization.
+
+---
+
+## Setup checklist
+
+The first time you sign in as a super admin on a new deployment, a tab called **Finish setting up** sits at the middle of the right edge of every page, with the count of steps done. Click it to open the checklist beside the page: five steps, each with a button to where it is done. A step ticks itself the moment its setting is in place, so there is nothing to check off by hand. Steps that a deployment can live without have a skip link instead (**Run without email**, **Skip**, **Not charging**); a skipped step can be brought back with **Undo**. The arrow folds the checklist back into its tab, and the X hides it after asking. Once every step is done or skipped, it disappears on its own. To see it again at any time, hidden or finished, open the help menu (the question mark at the top of the page) and choose **Setup checklist**.
+
+The steps below are in the card's order. Each has what you need before you start, then the clicks.
+
+### Step 1: Public addresses
+
+Studio needs to know the addresses people use to reach it, because links in email (password resets, invites, unsubscribe) are built from them.
+
+1. On the server, open the `.env` file in Studio's workspace.
+2. Set `SHS_FRONTEND_URL` to the address of the app, for example `https://app.example.com`.
+3. Set `SHS_PUBLIC_API_URL` to the public address of the API, for example `https://api.example.com`. Older installs may use `SHS_API_BASE_URL` instead; either works.
+4. Restart Studio. Back on the dashboard, **Public addresses** shows a check.
+
+Use the exact addresses visitors type, with `https://` and without a trailing slash. With a Cloudflare Tunnel these are your tunnel hostnames.
+
+### Step 2: Email
+
+Studio sends email through any mail provider that offers SMTP. This walk-through uses Postmark; the Studio side is the same for any provider. You need a domain you control, such as `example.com`, with its DNS at Cloudflare.
+
+In Postmark:
+
+1. Create an account at https://postmarkapp.com and sign in.
+2. **Servers**, then **Create server**. Name it after this deployment. One server per deployment keeps each one's sending reputation and logs apart.
+3. **Sender Signatures**, then **Add Domain or Signature**, and add your domain. Postmark shows two DNS records to add: a **DKIM** record (type TXT, a name like `20240101abc._domainkey`) and a **Return-Path** record (type CNAME, name `pm-bounces`, value `pm.mtasv.net`). Keep this page open.
+
+In Cloudflare:
+
+4. Open your domain, then **DNS**, then **Records**, then **Add record**.
+5. Add the DKIM record: type **TXT**, the name and value Postmark showed. Save.
+6. Add the Return-Path record: type **CNAME**, name `pm-bounces`, target `pm.mtasv.net`. Click the orange cloud so it turns grey (**DNS only**). Save. A proxied (orange) record never verifies, because mail servers cannot see through the proxy.
+
+Back in Postmark:
+
+7. Press **Verify** next to DKIM and next to Return-Path. Both turn green within a few minutes.
+8. Open the server you created, then **API Tokens**, and copy the **Server API token**.
+
+In Studio, **Settings**, then **Email**:
+
+9. **SMTP host** `smtp.postmarkapp.com`, **Port** `587`, **Security** STARTTLS.
+10. Paste the Server API token into both **Username** and **Password**.
+11. **From name**: the name people should see, such as your company. **From address**: an address on the verified domain, such as `no-reply@example.com`.
+12. **Save**.
+13. Under **Send a test email**, enter your own address and press **Send test email**. It must land in your inbox, not spam. If it fails, the reason shows under the button, such as a refused login or connection.
+14. Tick **Email enabled** and **Save**. **Email** on the dashboard shows a check.
+
+While you are on the page, set **Weekly summary day** and **Weekly summary hour (UTC)** for users who choose a weekly summary, and decide **Send contact form messages to super admins**.
+
+A new Postmark account starts in test mode: until Postmark approves it, a message is delivered only when the recipient's domain matches the From address's domain, and about 100 emails in all. A test then shows as sent in Studio but never arrives; the server's Default Transactional Stream, Activity tab, shows why. To test with your own inbox, verify your inbox's domain in Postmark (the same two DNS records) and use a From address on that same domain for the test. Submit Postmark's account approval request early, so the limit is gone before real customers sign up. Postmark's free plan allows about 100 emails a month; move to a paid plan before launch.
+
+If you would rather run without email, choose **Run without email** on the card. Studio works without it: sign-ups are active at once, admins set every password, and there is no Forgot password link.
+
+### Step 3: Bot protection
+
+Cloudflare Turnstile checks that a person, not a script, fills in sign-up, password reset and the contact form. It is free and works whether email is on or off.
+
+In Cloudflare:
+
+1. From the account home (not a domain), open **Turnstile**, then **Add widget**.
+2. **Widget name**: this deployment. **Hostname**: your app's hostname, such as `app.example.com`. **Widget mode**: Managed. Create it.
+3. Copy the **Site Key** and the **Secret Key**.
+
+In Studio, **Settings**, then **Email**, the **Bot protection** card:
+
+4. Paste the **Site key** and the **Secret key**, then **Save keys**. The card says **Bot protection is on**.
+5. In a private browser window, open the sign-in page and click **Forgot password?**. A small check appears above the button. (The sign-up page shows it too, once sign-ups are on in Step 5.) **Bot protection** on the dashboard shows a check.
+
+Add an edge rule too, so floods stop at Cloudflare before they reach Studio:
+
+6. Cloudflare, your domain, **Security**, then **WAF**, then **Rate limiting rules**, then **Create rule**.
+7. Match requests whose URI path starts with `/api/v1/auth/` or `/api/v1/public/contact`. Limit about 20 requests per minute per IP. Action **Block**. Deploy.
+8. Under **Managed rules**, keep the Cloudflare managed ruleset on.
+
+Studio also limits these forms on its own, per IP address and per email address, so the edge rule is a first line, not the only one.
+
+### Step 4: Billing
+
+Billing lets you charge organizations through your own Stripe account. Follow [Billing and plans](#billing-and-plans): put the three Stripe keys in the server environment, restart, then open **Settings**, then **Billing**, and switch **Billing enabled** on. **Billing** on the dashboard shows a check.
+
+If you invoice clients yourself or do not charge, choose **Not charging** on the card.
+
+### Step 5: Sign-ups
+
+Decide whether visitors can create their own accounts. Open **Settings**, then **Billing**, set **Allow new sign-ups** on or off, and **Save**. Either answer completes the step: what matters is that you chose. With sign-ups off, only admins add users.
 
 ---
 
@@ -696,6 +787,182 @@ GITHUB_CLIENT_SECRET=...
 
 ---
 
+## Site pages
+
+Settings -> Site Content lists its sections down the left: **Pages**, the home page, and the built-in pages (About, Contact, Support, Documentation, Privacy Policy, Terms of Service). Each built-in page has a **Show this page** switch at the top of its section; when it is off, the page and its links are hidden. The compliance page's switch is under Disclosures. **Support** also takes markdown text shown on the support page, such as your hours. Whether visitors can create accounts is **Allow new sign-ups** under Settings -> Billing.
+
+**Add page** makes a blank draft. **Add from a template** starts one from a template instead, such as a sales letter with a headline, the offer, buttons and a highlight already written. Give the page a title (its address fills in from the title), then:
+
+- **Published** puts it live at its address. Drafts are private.
+- **Show in navbar** adds it to the public navbar. The arrows set the navbar order.
+- **Show a hero banner** opens the page with a headline, subtext and a button that goes to sign-up, pricing, login, contact or one of your pages.
+- **Text width** sets the column: Narrow for a classic letter, Standard, or Wide for images and tables.
+- **Body** is markdown. **Insert button** adds a large button and **Highlight** marks text in yellow. To color one button differently, add `bg=#rrggbb color=#rrggbb` inside its `{ }`.
+
+**Home page shows** at the top of Pages replaces the home page with one of your published pages; the page also stays at its own address. While it does, the home page sections in the list give way to the page it shows. **Button colors** at the bottom sets the color of the buttons in page text, or leaves them in your brand color. Banner buttons are always white with text in your brand color, so they stand out on the banner.
+
+Pages are rendered on the server, so search engines and link previews see their text. The description is what they show under the title.
+
+## Email
+
+Studio sends email through any SMTP provider, such as Postmark, Amazon SES, Mailgun or your own mail server. Email is optional: until you turn it on, Studio runs as usual and sends nothing.
+
+Settings -> Email holds the connection:
+
+- **SMTP host**, **Port** and **Security**. Most providers use port 587 with STARTTLS. Use TLS for port 465. None is only for a relay on your own network.
+- **Username** and **Password**. The password is stored encrypted and never shown again; leave the field empty to keep it, or tick **Remove the saved password**.
+- **From name** and **From address**. The address must be on a domain your provider has verified, or providers refuse the mail.
+- **Reply-to address**, if replies should go somewhere other than the From address.
+- **Email enabled** turns sending on. It needs a host and a From address.
+
+For Postmark, use host `smtp.postmarkapp.com`, port 587, STARTTLS, and your server's API token as both the username and the password.
+
+**Send a test email** sends one message right away with the saved settings, even while email is off, so you can check them before turning email on. If it fails, the reason shows under the button.
+
+**Recent email** lists the newest messages and their status; **Failing** shows only those retrying or given up, with how many tries and for how long. A message is tried three times over about 35 minutes, then given up. Hover a status to see the reason, such as a refused login or connection.
+
+When a message is given up:
+
+- Any link it carried stops working: a password reset, an email confirmation or an invite. Nothing it would have changed happens.
+- Every super admin gets one notice in the bell with the reason. Notices go to the bell, not by email, so they arrive even when mail is down.
+- For an invite, the admin who sent it is told too, and can use **Resend invite** on the Users page.
+
+A sign-up that is never confirmed is released 48 hours after its link was sent: its address is freed for a new sign-up and its empty organization is suspended.
+
+Studio sees failures when handing mail to your provider: a refused login, a refused connection, a full quota. An address that bounces later is reported only in your provider's dashboard.
+
+If your domain's DNS is on Cloudflare, set the records your provider gives you (DKIM, Return-Path) to **DNS only**. Proxied records do not resolve for mail and the domain will not verify.
+
+**Send contact form messages to super admins** mails each message from your public contact form to every super admin; reply to it to answer the sender. It is off by default, and messages are always kept in the server log.
+
+Every change to these settings is recorded in the audit log, without the password.
+
+With email on, Studio sends:
+
+- **Password reset.** The sign-in page shows **Forgot password?**. The link works for one hour, changes the password and signs out every other session.
+- **Email confirmation on sign-up.** A new account cannot sign in until its owner opens the link, which works for 48 hours. A plan chosen at sign-up opens checkout after the confirmation. Signing in before confirming offers to send the link again.
+- **Invites.** An admin who adds a user without a password sends them an invite to choose one. The link works for 7 days.
+- **Welcome email** when an admin adds a user with a password. It links to sign in and never includes the password.
+
+Every link works once. The sign-up, reset and resend forms answer the same whether or not an address has an account, so they cannot be used to find out who has one. A second link of the same kind is not sent within a minute of the last. Set `SHS_FRONTEND_URL` to your site's address, since the links in these emails are built from it.
+
+With email off, none of this appears: sign-ups are active at once, admins set every password, and there is no Forgot password link.
+
+Notifications from the bell are also mailed, by each user's choice under Settings -> Notifications: off, right away (within a minute), or a weekly summary. **Weekly summary day** and **Weekly summary hour (UTC)** on the Email page set when summaries go out. Every notification email has a one-click unsubscribe header, which Gmail and Yahoo require of senders, and links to change or stop it. Notifications created before email was turned on are never mailed. Set `SHS_PUBLIC_API_URL` (or `SHS_API_BASE_URL`) to your API's public address, since the one-click unsubscribe link points at it.
+
+### Bot protection and rate limits
+
+Sign-up, **Forgot password**, the resend-confirmation link and the contact form are open to anyone, so Studio limits them:
+
+- **Rate limits** are always on. Each form takes a few requests an hour from one IP address and fewer for one email address. Past that, Studio answers "Too many attempts" for the rest of the hour.
+- **Bot protection** uses Cloudflare Turnstile and is on once you save its keys under **Bot protection** on the Email page. In the Cloudflare dashboard, open **Turnstile**, add a widget for your site's hostname, and copy its site key and secret key. Sign-up, Forgot password and the contact form then show a small check, and Studio verifies it with Cloudflare before acting. It works with email on or off. **Turn off** removes both keys.
+
+If your site runs behind Cloudflare, add its edge rules too, since they stop floods before they reach Studio. Under **Security** for your domain, add a rate limiting rule for `/api/v1/auth/` and `/api/v1/public/contact` (for example 20 requests a minute per IP), and keep the managed WAF rules on. Studio reads the visitor's address from Cloudflare's `CF-Connecting-IP` header, so its own limits count real visitors, not Cloudflare.
+
+## Billing and plans
+
+Billing lets you charge the organizations on your deployment through your own Stripe account. It is off until you switch it on, and nothing changes for your organizations until then.
+
+### Connect Stripe
+
+1. In the Stripe dashboard, copy your secret key and publishable key.
+2. Add a webhook endpoint that points at `https://<your api host>/api/v1/webhooks/stripe` and sends the `customer.subscription.*`, `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `invoice.paid`, `invoice.payment_failed`, `charge.refunded`, `charge.dispute.created` and `charge.dispute.closed` events. Copy its signing secret.
+3. Set the three values in the API environment and restart the API:
+
+```bash
+SHS_STRIPE_SECRET_KEY=sk_live_...
+SHS_STRIPE_WEBHOOK_SECRET=whsec_...
+SHS_STRIPE_PUBLISHABLE_KEY=pk_live_...
+```
+
+The keys never enter the database or the UI. Settings -> Billing shows whether all three are set.
+
+### Billing on the dashboard
+
+The dashboard shows a Billing row: **Revenue, last 30 days** (payments taken less refunds and disputes, with the number of active subscriptions), **Trialing**, **Past due** and **Inactive** (unpaid, incomplete or canceled). Each card opens Open subscriptions on that filter. When billing is off, the row says so and links to the setting.
+
+### Plans and add-on packs
+
+Settings -> Billing -> Plans holds what you sell. A plan is a set of quotas: users, workflows, runs a month, storage and providers. Leave a quota empty for unlimited. An add-on pack adds its quotas on top of a plan, for example 50 GB more storage a month.
+
+Only an add-on pack can use the **One time** interval; a plan renews monthly or yearly. A pack with the **One time** interval is a run pack: it is bought once and holds runs only. Its runs are kept until they are used, and are drawn only after the period's own runs are gone. A refund in Stripe takes back the pack's unused runs and shows in the organization's billing history. A dispute on a pack holds its unused runs until the dispute is won; a lost dispute keeps them out.
+
+### Runs beyond the plan
+
+Settings -> Billing -> Settings sets what happens to runs a plan does not use:
+
+- **Unused monthly runs**: **Reset each period** drops them at the end of the period. **Carry over to the next period** keeps them, up to **Most carried over** (empty for no limit); carried runs are used again the next period and carry again.
+- **Packs expire after (months)** sets how long a bought run pack lasts, 12 by default. Empty means packs never expire.
+
+A run is paid for in this order: the period's own runs, then carried-over runs, then packs, the one that expires soonest first. An organization only runs out of runs when all three are gone.
+
+A priced plan is created in Stripe as a product and a price when you save it. A price is never edited in Stripe: changing a price makes a new one and archives the old one, so existing subscribers keep what they signed up for until they change plans.
+
+A paid monthly plan can also take an **Annual price**, billed once a year. It is created in Stripe as a yearly price on the same product. The pricing page then shows a Monthly and Annual switch, and on Annual it shows each plan's monthly equivalent, the yearly total and what it saves against twelve monthly payments. Clear the annual price to sell the plan monthly only.
+
+**Ribbon** puts a label on the top edge of the plan's card on the pricing page, such as Most popular or Best value, and outlines the card. Leave it empty for none.
+
+**Show this plan in color** paints the plan's card on the pricing page. Pick one of the presets, then change the card, text, button and button text colors as you like; a sample shows the result and a warning appears when text would be hard to read. **Use the site's button** keeps the standard button on a colored card.
+
+Saving a change to a plan organizations are on asks first. The confirmation says how many organizations hold the plan, lists each limit that changes, and says what happens to the price: limits change for them as soon as you save, while they keep paying the price they signed up for. The admins of each of those organizations get a notification listing the limits that changed. Renaming a plan or changing its colors saves without asking.
+
+A plan can be deleted only when no organization has ever been on it. While organizations are on a plan, its row shows **Subscribers** in place of **Delete**, which opens Open subscriptions filtered to that plan. To retire a plan people are on, set it inactive: no one new can choose it, and its subscribers keep it until they change plans.
+
+### Pricing page
+
+The pricing page lists your plans side by side with a comparison table and your add-on packs. The **Pricing page banner** under Settings -> Billing puts a headline and a line of text above the plans, such as a reason to subscribe now. Leave both empty to hide it.
+
+While billing is on and plans are offered, **Create account** sends a visitor without a chosen plan to the pricing page, so every new organization starts from a plan.
+
+**What a run is called** under Settings -> Billing names one run in your customers' words, such as photo and photos for a product photo service. The pricing page, the plan list, the usage table and the limit notice then say "1,000 photos a month" in place of runs. Leave it empty for run and runs.
+
+The pricing page buttons use your brand color.
+
+### Switch billing on
+
+Under Settings -> Billing, turn on:
+
+- **Allow new sign-ups**, so visitors can create accounts. When off, the Sign Up button and the registration page are hidden.
+- **Billing enabled**, once Stripe is set.
+- **Free plan enabled**, to put organizations without a paid plan on your default free plan.
+- **Trials enabled**, to start paid plans with a free trial of the length you set.
+
+When billing is on and an organization has no plan and the free plan is off, it gets an access grace period (Access grace days; 0 locks it at once). During the grace it keeps the limits of the last plan it held; an organization that never had a plan can add and run nothing. After the grace it is locked: no run starts from any source (schedules and triggers included), its admins can open only the billing page, and its members cannot sign in. Reactivating a user counts against the user limit, the same as adding one. Your organization and super admins are never locked.
+
+### Quotas
+
+| Quota | What counts |
+|-------|-------------|
+| Users | Active members of the organization. Blocks at the limit. |
+| Workflows | Workflows in the organization. Warns at 80 percent, then allows a grace window (Quota grace hours) before blocking new ones. |
+| Runs a month | Runs started in the subscriber's monthly window, which resets on the day the subscription started. A failed or canceled run counts. |
+| Storage | Bytes of files the organization holds. Warns at 80 percent. At the limit, uploads and new runs stop until files are deleted or more storage is bought; every file stays viewable and downloadable, and a run already going finishes and keeps its output. |
+| Providers | Distinct providers the organization has credentials for. Blocks at the limit. |
+
+### Per organization
+
+Organizations -> (an organization) -> Billing shows its usage and lets you:
+
+- **Set an override** for any quota, with a reason. An empty value means unlimited. Clear it to go back to the plan.
+- **Reset usage** to forget this window's runs, for a dispute.
+- **Assign a plan** to a client you invoice outside Studio. It applies with no Stripe subscription behind it.
+- **Grant a free period** on a plan until a date.
+
+Both are refused while the organization pays through Stripe: its admin owns that plan, and changing it is their choice at checkout or in the portal. To give a paying organization more room, set an override.
+- **End** a plan you assigned.
+
+Every one of these is recorded with its reason and shows in the organization's transactions or override history.
+
+### What Stripe handles
+
+Cards, invoices, receipts, tax, refunds, disputes and failed-payment retries stay in Stripe. Organization admins reach them through the Stripe customer portal from their billing page. Studio keeps its own record of every charge, refund, dispute, grant and manual plan, so the history stays if you ever change payment providers. A dispute is recorded when it opens and updated with its outcome when Stripe closes it; an invoice that is paid after a failed attempt is updated to paid.
+
+If a webhook is missed or your API is unreachable for a while, Studio reads every subscription back from Stripe on a schedule (`SHS_BILLING_RECONCILE_INTERVAL_SECONDS`), creates any it never saw, and applies again any delivery that failed. A delivery that fails is answered with an error so Stripe redelivers it.
+
+An organization that pays through Stripe changes its plan in the customer portal, never by a second checkout. In the Stripe dashboard, under Settings, Billing, Customer portal, turn on **Customers can switch plans** and add your plans' products so the portal offers them. Studio reads the plan from the subscription's price, so a switch made there applies on the next webhook or refresh.
+
+An organization's billing page shows when its subscriptions were last synced with Stripe. **Refresh from Stripe** reads that one organization's subscriptions back right now; the admin has the same button on their own billing page.
+
 ## Health checks
 
 Useful endpoints (typical):
@@ -810,6 +1077,8 @@ Stored in the `audit_events` table, accessible via:
 - API at `GET /api/v1/audit`
 
 Business audit answers: **"What did they change?"** with full before/after values.
+
+Billing actions are recorded here too: billing settings, plan changes, manual subscriptions, free periods, ended subscriptions, provider syncs, quota overrides and usage resets, each with the reason given. Filter the audit page by **Billing Settings**, **Plans**, **Subscriptions** or **Quotas**.
 
 **Why two systems?**
 
@@ -1032,6 +1301,9 @@ openssl rand -hex 32
 | `SHS_CORS_ORIGINS`        |             `*` | Restrict in production                          |
 | `CLOUDFLARE_TUNNEL_TOKEN` |               - | For custom domains                              |
 | `SHS_MAX_UPLOAD_SIZE_MB`  |          `1024` | Largest upload the API accepts, in MB           |
+| `SHS_STRIPE_SECRET_KEY`   |               - | Stripe secret key, for billing                  |
+| `SHS_STRIPE_WEBHOOK_SECRET` |             - | Signing secret of the Stripe webhook endpoint   |
+| `SHS_STRIPE_PUBLISHABLE_KEY` |            - | Stripe publishable key                          |
 
 ### RunPod Serverless variables (API-side)
 

@@ -364,6 +364,15 @@ Use notifications for “what happened” and instances for “why it happened.�
 
 ---
 
+## Email notifications
+
+When your platform sends email, Settings -> **Notifications** chooses which notifications also reach you by email. For each kind, pick **Off**, **Right away** or **Weekly summary**. Everything still shows in the bell either way.
+
+- Members see workflow messages, the notifications a workflow step sends them, and everything else.
+- Admins also see run notifications (failed, needs you, completed, other activity) and billing.
+
+Failed runs, runs that need you, workflow messages and billing are sent right away unless you change them. **Stop all notification email** turns every kind off at once; account email such as a password reset still arrives. Every notification email has an unsubscribe link that does the same in one click.
+
 ## Quick reference
 
 ### Workflow statuses

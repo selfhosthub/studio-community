@@ -1,7 +1,7 @@
 {
   "id": "shs/youtube-metadata",
   "display_name": "Youtube Metadata",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "tier": "community",
   "category": "classification",
   "description": "Generate optimized YouTube metadata (title, description, tags) from video story content. Enhances user-provided metadata or creates it from scratch when blank.",
@@ -34,21 +34,24 @@
       "label": "Title (optional)",
       "type": "string",
       "options": null,
-      "default": ""
+      "default": "",
+      "required": false
     },
     {
       "name": "video_description",
       "label": "Description (optional)",
       "type": "string",
       "options": null,
-      "default": ""
+      "default": "",
+      "required": false
     },
     {
       "name": "video_tags",
       "label": "Tags (optional)",
       "type": "string",
       "options": null,
-      "default": ""
+      "default": "",
+      "required": false
     },
     {
       "name": "metadata_language",
@@ -96,7 +99,8 @@
         "Swedish",
         "Turkish"
       ],
-      "default": "en"
+      "default": "en",
+      "required": true
     }
   ]
 }

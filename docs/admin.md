@@ -17,6 +17,7 @@ If you’re new: **invite a user**, **add provider credentials**, then have them
 - Find “who changed what” → [Audit logs](#audit-logs)
 - Create an inbound webhook URL → [Webhooks](#webhooks)
 - Delete a finished instance → [Delete an instance](#delete-an-instance)
+- Choose or change your plan → [Billing](#billing)
 
 ---
 
@@ -60,15 +61,15 @@ Org settings affect everyone.
 ### Invite a user
 
 1. Go to **Users** (`/organization/manage/users`)
-2. Click **Invite User**
+2. Click **Add User**
 3. Fill in:
    - Email
    - Username
-   - Initial password
+   - Password, or leave it empty when your platform sends email
    - Role (start with **User** unless you have a reason not to)
 4. Save
 
-They can log in immediately and start building/running workflows.
+With a password, they can log in right away; if your platform sends email, they also get a welcome email with the sign-in link (never the password). With the password left empty, they get an invite email with a link to choose their own password. The link works for 7 days, and they count as a user from the moment you add them. Until they choose a password they show as **Invite pending**; **Resend invite** mails a new link and stops the old one. If an invite cannot be delivered, you get a notice in the bell.
 
 ### Change a user’s role
 
@@ -103,6 +104,8 @@ Deactivation is usually better than deletion because it preserves history (insta
 4. Save
 
 If you’re doing this due to suspected compromise, rotate relevant secrets/credentials too.
+
+When your platform sends email, anyone can also reset their own password with **Forgot password?** on the sign-in page.
 
 ---
 
@@ -345,6 +348,25 @@ Deletion removes the file and its thumbnails. It cannot be undone.
 
 ---
 
+## Billing
+
+When your Studio operator charges for access, Organization -> Billing shows your plan and what you have used.
+
+- **Your plan** shows its price, when it renews, and a trial end if you are on a trial.
+- **Usage** lists each quota with what you have used and your limit. Runs count in a monthly window that resets on the day your subscription started.
+- **Plans** lets you choose a plan. You pay on a secure Stripe page and come back to Studio when it is done. Once you pay through Stripe, **Change plan** opens the Stripe portal, where your plan switches with the price adjusted for the days left. A free trial is offered once per organization.
+- **Add-on packs** add more of a quota on top of your plan, such as more storage a month. A run pack is bought once and its runs are kept until used. If a pack's payment is disputed, its unused runs are held until the dispute is settled in your favor.
+- **Extra runs** under Usage lists runs you hold beyond your plan, from packs and runs carried over, with what is left and when each expires. They are used after your period's runs run out.
+- **Manage payment and invoices** opens the Stripe customer portal for your card, receipts and invoices.
+- **Refresh** next to the Stripe sync time reads your subscription from Stripe right now. Stripe tells Studio about every change on its own, and Studio also checks on a schedule, so this is for the moment you want to see a change you just made in the portal.
+- **Cancel subscription** stops renewal at the end of the period you have paid for.
+
+When your operator changes the limits of a plan or pack you are on, every admin in your organization gets a notification listing what changed. A price change does not touch what you pay: you keep the price you signed up for.
+
+A banner tells you when a quota is near its limit. When storage is full, uploads and new runs stop until you delete or download files to free up space, or buy more storage; your files stay available the whole time. If your organization has no plan when one is required, you have a grace period to choose one; after it, only the billing page is available until a plan is active.
+
+---
+
 ## Quick reference
 
 ### Routes
@@ -355,6 +377,7 @@ Deletion removes the file and its thumbnails. It cannot be undone.
 - Secrets: `/secrets`
 - Audit: `/audit`
 - Files: `/files`
+- Billing: `/organization/manage/billing`
 
 ---
 

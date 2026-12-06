@@ -1,6 +1,6 @@
 {
-  "version": "1.0.4",
-  "updated_at": "2026-09-17T00:00:00Z",
+  "version": "1.0.5",
+  "updated_at": "2026-12-06T00:00:00Z",
   "workflows": [
     {
       "id": "shs/item-groups",

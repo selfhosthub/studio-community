@@ -1,7 +1,7 @@
 {
   "id": "shs/story-generator",
   "display_name": "Story Generator",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "tier": "community",
   "category": "story_generation",
   "description": "Turns a news article or URL into a narrated voice-over script with structured hook, context, facts, and closing.",
@@ -93,7 +93,8 @@
         "Swedish",
         "Turkish"
       ],
-      "default": "en"
+      "default": "en",
+      "required": true
     }
   ]
 }

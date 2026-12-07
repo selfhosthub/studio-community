@@ -232,7 +232,7 @@ Studio also limits these forms on its own, per IP address and per email address,
 
 ### Step 4: Billing
 
-Billing lets you charge organizations through your own Stripe account. Follow [Billing and plans](#billing-and-plans): put the three Stripe keys in the server environment, restart, then open **Settings**, then **Billing**, and switch **Billing enabled** on, then enable at least one paid plan. **Billing** on the dashboard shows a check.
+Billing lets you charge organizations through your own Stripe account. Follow [Billing and plans](#billing-and-plans): put the three Stripe keys in the server environment, restart, then open **Settings**, then **Billing**, and switch **Billing enabled** on, then enable the plans you sell. **Billing** on the dashboard shows a check.
 
 If you invoice clients yourself or do not charge, choose **Not charging** on the card.
 
@@ -885,7 +885,14 @@ The dashboard shows a Billing row: **Revenue, last 30 days** (payments taken les
 
 Settings -> Billing -> Plans holds what you sell. A plan is a set of quotas: users, workflows, runs a month, storage and providers. Leave a quota empty for unlimited.
 
-A new install starts with four plans, all disabled: Free (the default), Starter, Pro and Team. Edit them, then enable the ones you sell. **Duplicate** on a plan starts a new disabled plan from it. An add-on pack adds its quotas on top of a plan, for example 50 GB more storage a month.
+A new install starts with four plans, all disabled: Free, Starter, Pro and Team. Edit them, then enable the ones you sell. **Duplicate** on a plan starts a new disabled plan from it. An add-on pack adds its quotas on top of a plan, for example 50 GB more storage a month.
+
+A plan priced at $0 is the free plan. Organizations without a paid plan use it, and only one can be active at a time. Each plan has its own **Trial days**:
+
+- On the free plan, trial days is how long an organization is free, counted from the day it was created. After that it is locked to its billing page until it buys a plan. Leave it empty for free with no end. 0 is refused.
+- On a paid plan, trial days is the Stripe trial at checkout. Empty or 0 means no trial. An organization that has already had a paid plan gets no second trial.
+
+The pricing page shows each plan's trial from the plan itself. Changing trial days on a plan applies to the next sign-up or checkout; it does not move an organization's existing trial.
 
 Only an add-on pack can use the **One time** interval; a plan renews monthly or yearly. A pack with the **One time** interval is a run pack: it is bought once and holds runs only. Its runs are kept until they are used, and are drawn only after the period's own runs are gone. A refund in Stripe takes back the pack's unused runs and shows in the organization's billing history. A dispute on a pack holds its unused runs until the dispute is won; a lost dispute keeps them out.
 
@@ -926,10 +933,14 @@ Under Settings -> Billing, turn on:
 
 - **Allow new sign-ups**, so visitors can create accounts. When off, the Sign Up button and the registration page are hidden.
 - **Billing enabled**, once Stripe is set.
-- **Free plan enabled**, to put organizations without a paid plan on your default free plan.
-- **Trials enabled**, to start paid plans with a free trial of the length you set.
 
-When billing is on and an organization has no plan and the free plan is off, it gets an access grace period (Access grace days; 0 locks it at once). During the grace it keeps the limits of the last plan it held; an organization that never had a plan can add and run nothing. After the grace it is locked: no run starts from any source (schedules and triggers included), its admins can open only the billing page, and its members cannot sign in. Reactivating a user counts against the user limit, the same as adding one. Your organization and super admins are never locked.
+When billing is on, an organization without a paid plan uses the active free plan, for as long as that plan's trial days allow. Without an active free plan, or once its free days are over, the organization is locked: no run starts from any source (schedules and triggers included), its admins can open only the billing page, where they can still buy a plan, and its members cannot sign in. Reactivating a user counts against the user limit, the same as adding one. Your organization and super admins are never locked.
+
+Organizations that existed before billing was turned on are the exception. They keep working with no plan limits for the access grace period (Access grace days; 0 locks them at once), then are locked the same way. An organization whose Stripe subscription is canceled or unpaid skips the grace: it drops to the free plan when there is one it can still use, and is locked at once otherwise.
+
+Studio keeps the Stripe customer portal in sync with your plans: every active paid plan's monthly and annual prices are offered there, and the list is refreshed whenever a plan is created, changed, enabled, disabled or deleted. When an admin cannot open the portal, the API log has the reason Stripe gave. The admin sees a general error.
+
+Studio expects Stripe's default failed-payment behavior, which cancels the subscription after all retries fail (Stripe dashboard, **Settings**, **Billing**, **Subscriptions and emails**). With that setting an organization whose payments keep failing drops to the free plan or is locked, as above. If you set Stripe to mark the subscription unpaid instead, Studio treats unpaid the same as canceled. If you set it to leave the subscription active, the organization keeps its plan while Stripe keeps billing it, and nothing in Studio changes until you cancel the subscription yourself.
 
 ### Quotas
 
@@ -961,7 +972,7 @@ Cards, invoices, receipts, tax, refunds, disputes and failed-payment retries sta
 
 If a webhook is missed or your API is unreachable for a while, Studio reads every subscription back from Stripe on a schedule (`SHS_BILLING_RECONCILE_INTERVAL_SECONDS`), creates any it never saw, and applies again any delivery that failed. A delivery that fails is answered with an error so Stripe redelivers it.
 
-An organization that pays through Stripe changes its plan in the customer portal, never by a second checkout. In the Stripe dashboard, under Settings, Billing, Customer portal, turn on **Customers can switch plans** and add your plans' products so the portal offers them. Studio reads the plan from the subscription's price, so a switch made there applies on the next webhook or refresh.
+An organization that pays through Stripe changes its plan in the customer portal, never by a second checkout. The portal offers every active paid plan, which Studio keeps in sync. Studio reads the plan from the subscription's price, so a switch made there applies on the next webhook or refresh.
 
 An organization's billing page shows when its subscriptions were last synced with Stripe. **Refresh from Stripe** reads that one organization's subscriptions back right now; the admin has the same button on their own billing page.
 

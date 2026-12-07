@@ -232,7 +232,7 @@ Studio also limits these forms on its own, per IP address and per email address,
 
 ### Step 4: Billing
 
-Billing lets you charge organizations through your own Stripe account. Follow [Billing and plans](#billing-and-plans): put the three Stripe keys in the server environment, restart, then open **Settings**, then **Billing**, and switch **Billing enabled** on. **Billing** on the dashboard shows a check.
+Billing lets you charge organizations through your own Stripe account. Follow [Billing and plans](#billing-and-plans): put the three Stripe keys in the server environment, restart, then open **Settings**, then **Billing**, and switch **Billing enabled** on, then enable at least one paid plan. **Billing** on the dashboard shows a check.
 
 If you invoice clients yourself or do not charge, choose **Not charging** on the card.
 
@@ -883,7 +883,9 @@ The dashboard shows a Billing row: **Revenue, last 30 days** (payments taken les
 
 ### Plans and add-on packs
 
-Settings -> Billing -> Plans holds what you sell. A plan is a set of quotas: users, workflows, runs a month, storage and providers. Leave a quota empty for unlimited. An add-on pack adds its quotas on top of a plan, for example 50 GB more storage a month.
+Settings -> Billing -> Plans holds what you sell. A plan is a set of quotas: users, workflows, runs a month, storage and providers. Leave a quota empty for unlimited.
+
+A new install starts with four plans, all disabled: Free (the default), Starter, Pro and Team. Edit them, then enable the ones you sell. **Duplicate** on a plan starts a new disabled plan from it. An add-on pack adds its quotas on top of a plan, for example 50 GB more storage a month.
 
 Only an add-on pack can use the **One time** interval; a plan renews monthly or yearly. A pack with the **One time** interval is a run pack: it is bought once and holds runs only. Its runs are kept until they are used, and are drawn only after the period's own runs are gone. A refund in Stripe takes back the pack's unused runs and shows in the organization's billing history. A dispute on a pack holds its unused runs until the dispute is won; a lost dispute keeps them out.
 
@@ -896,7 +898,7 @@ Settings -> Billing -> Settings sets what happens to runs a plan does not use:
 
 A run is paid for in this order: the period's own runs, then carried-over runs, then packs, the one that expires soonest first. An organization only runs out of runs when all three are gone.
 
-A priced plan is created in Stripe as a product and a price when you save it. A price is never edited in Stripe: changing a price makes a new one and archives the old one, so existing subscribers keep what they signed up for until they change plans.
+A priced plan is created in Stripe as a product and a price when you enable it. A price is never edited in Stripe: changing a price makes a new one and archives the old one, so existing subscribers keep what they signed up for until they change plans.
 
 A paid monthly plan can also take an **Annual price**, billed once a year. It is created in Stripe as a yearly price on the same product. The pricing page then shows a Monthly and Annual switch, and on Annual it shows each plan's monthly equivalent, the yearly total and what it saves against twelve monthly payments. Clear the annual price to sell the plan monthly only.
 

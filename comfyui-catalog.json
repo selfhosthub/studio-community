@@ -27,7 +27,7 @@
     {
       "id": "shs/comfyui-txt2img-flux2-klein",
       "display_name": "ComfyUI Text to Image (Flux 2 Klein)",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "tier": "community",
       "category": "image",
       "description": "Generate images from text prompts using the Flux 2 Klein 4B or 9B model in ComfyUI. The model parameter selects the weights.",
@@ -38,7 +38,7 @@
     {
       "id": "shs/comfyui-imgedit-flux2-klein",
       "display_name": "ComfyUI Image Edit (Flux 2 Klein)",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "tier": "community",
       "category": "image",
       "description": "Edit existing images with the Flux 2 Klein model in ComfyUI.",

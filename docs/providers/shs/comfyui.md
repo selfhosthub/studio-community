@@ -114,11 +114,11 @@ open download.
 | [flux1-schnell-fp8-e4m3fn.safetensors](https://huggingface.co/Kijai/flux-fp8) | diffusion_models | 11.9 GB | open | Schnell FP8 |
 | [flux1-schnell.safetensors](https://huggingface.co/black-forest-labs/FLUX.1-schnell) | diffusion_models/FLUX1 | 23.8 GB | open | Schnell bf16 |
 | [t5xxl_fp16.safetensors](https://huggingface.co/comfyanonymous/flux_text_encoders) | text_encoders/t5 | 9.8 GB | open | Schnell bf16 |
-| [flux2-vae.safetensors](https://huggingface.co/Comfy-Org/vae-text-encorder-for-flux-klein-4b) | vae | 0.3 GB | open | all Klein |
+| [flux2-vae.safetensors](https://huggingface.co/Comfy-Org/Flux-2-Klein-4B) | vae | 0.3 GB | open | all Klein |
 | [flux-2-klein-4b.safetensors](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) | diffusion_models | 7.8 GB | gated | Klein 4B, Image Edit |
-| [qwen_3_4b.safetensors](https://huggingface.co/Comfy-Org/vae-text-encorder-for-flux-klein-4b) | text_encoders | 8.0 GB | open | Klein 4B, Image Edit |
+| [qwen_3_4b.safetensors](https://huggingface.co/Comfy-Org/Flux-2-Klein-4B) | text_encoders | 8.0 GB | open | Klein 4B, Image Edit |
 | [flux-2-klein-9b-fp8.safetensors](https://huggingface.co/black-forest-labs/FLUX.2-klein-9B) | diffusion_models | 9.4 GB | gated | Klein 9B |
-| [qwen_3_8b_fp8mixed.safetensors](https://huggingface.co/Comfy-Org/vae-text-encorder-for-flux-klein-9b) | text_encoders | 8.7 GB | open | Klein 9B |
+| [qwen_3_8b_fp8mixed.safetensors](https://huggingface.co/Comfy-Org/Flux-2-Klein-9B) | text_encoders | 8.7 GB | open | Klein 9B |
 
 ## Custom Nodes
 

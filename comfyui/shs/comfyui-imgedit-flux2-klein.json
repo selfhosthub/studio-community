@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/selfhosthub/studio-community/main/schemas/comfyui-workflow.schema.json",
   "slug": "shs/comfyui-imgedit-flux2-klein",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "name": "ComfyUI Image Edit (Flux 2 Klein)",
   "description": "Edit existing images with the Flux 2 Klein model in ComfyUI.",
   "author": "SelfHostHub",
@@ -179,7 +179,7 @@
       "filename": "qwen_3_4b.safetensors",
       "directory": "text_encoders",
       "size_gb": 8.0,
-      "source_url": "https://huggingface.co/Comfy-Org/vae-text-encorder-for-flux-klein-4b",
+      "source_url": "https://huggingface.co/Comfy-Org/Flux-2-Klein-4B",
       "license": "apache-2.0",
       "access": "open"
     },
@@ -187,7 +187,7 @@
       "filename": "flux2-vae.safetensors",
       "directory": "vae",
       "size_gb": 0.3,
-      "source_url": "https://huggingface.co/Comfy-Org/vae-text-encorder-for-flux-klein-4b",
+      "source_url": "https://huggingface.co/Comfy-Org/Flux-2-Klein-4B",
       "license": "apache-2.0",
       "access": "open"
     }

@@ -1,0 +1,138 @@
+{
+  "name": "Product Photo Studio",
+  "description": "Upload a product photo. Claude writes the listing and five background ideas; ComfyUI places the product on each background.",
+  "version": "1.0.0",
+  "author": "SelfHostHub",
+  "requires": [
+    "shs/claude",
+    "shs/comfyui"
+  ],
+  "steps": {
+    "analyze_product": {
+      "name": "Write the listing",
+      "description": "Claude reads the photo and writes the listing and five background prompts",
+      "type": "task",
+      "depends_on": [],
+      "ui_config": {
+        "position": {
+          "x": 100,
+          "y": 200
+        }
+      },
+      "job": {
+        "service_type": "ai",
+        "provider_id": "shs/claude",
+        "service_id": "shs/claude.claude_messages_vision",
+        "parameters": {
+          "model": "claude-sonnet-4-6",
+          "system": "You are an ecommerce listing writer and product photographer. Reply with one valid JSON object and nothing else: no code fences, no prose. Keys: title (string, under 80 characters), bullets (array of 5 short strings), description (string, 2 short paragraphs), background_prompts (array of exactly 5 strings). Each background prompt describes a photo scene for the same product: keep the product unchanged and centered, change only the setting, surface and lighting. Make the five scenes clearly different and suited to the product.",
+          "messages": [
+            {
+              "role": "user",
+              "content": [
+                {
+                  "type": "image",
+                  "source": {
+                    "type": "url",
+                    "url": ""
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Write the listing and the five background prompts for this product."
+                }
+              ]
+            }
+          ],
+          "max_tokens": 2000,
+          "temperature": 0
+        }
+      },
+      "input_mappings": {
+        "messages[0].content[0].source.url": {
+          "mappingType": "mapped",
+          "stepId": "__instance_form__",
+          "outputField": "image"
+        }
+      },
+      "timeout": 120,
+      "outputs": {
+        "title": {
+          "path": "content[0].text.title",
+          "type": "string",
+          "description": "Listing title"
+        },
+        "bullets": {
+          "path": "content[0].text.bullets",
+          "type": "array",
+          "description": "Listing bullet points"
+        },
+        "description": {
+          "path": "content[0].text.description",
+          "type": "string",
+          "description": "Listing description"
+        },
+        "background_prompts": {
+          "path": "content[0].text.background_prompts",
+          "type": "array",
+          "description": "Five background scene prompts"
+        }
+      }
+    },
+    "make_backgrounds": {
+      "name": "Make the photos",
+      "description": "Place the product on each of the five backgrounds",
+      "type": "task",
+      "depends_on": [
+        "analyze_product"
+      ],
+      "ui_config": {
+        "position": {
+          "x": 450,
+          "y": 200
+        }
+      },
+      "iteration_config": {
+        "enabled": true,
+        "source_step_id": "analyze_product",
+        "source_output_field": "background_prompts",
+        "target_parameter": "prompt",
+        "execution_mode": "sequential"
+      },
+      "job": {
+        "service_type": "ai",
+        "provider_id": "shs/comfyui",
+        "service_id": "shs/comfyui.comfyui_imgedit",
+        "parameters": {
+          "package": "shs/comfyui-imgedit-flux2-klein",
+          "image": "",
+          "prompt": "{{ analyze_product.background_prompts[*] }}",
+          "negative_prompt": "text, watermark, logo, extra products, distorted product, blurry",
+          "dimensions": "1024x1024",
+          "steps": 4,
+          "seed": -1,
+          "upscale": true
+        }
+      },
+      "input_mappings": {
+        "image": {
+          "mappingType": "form",
+          "formField": "image"
+        },
+        "prompt": {
+          "mappingType": "mapped",
+          "stepId": "analyze_product",
+          "outputField": "background_prompts"
+        }
+      },
+      "timeout": 600,
+      "outputs": {
+        "downloaded_files": {
+          "path": "downloaded_files",
+          "type": "array",
+          "description": "The five product photos"
+        }
+      }
+    }
+  }
+}

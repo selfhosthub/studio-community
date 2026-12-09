@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/selfhosthub/studio-community/main/schemas/workflows-catalog.schema.json",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "workflows": [
     {
       "id": "shs/faceless-video-api",
@@ -112,6 +112,21 @@
       "author": "SelfHostHub",
       "download_url": "https://raw.githubusercontent.com/selfhosthub/studio-community/main/workflows/shs/image-generator.json",
       "path": "workflows/shs/image-generator.json"
+    },
+    {
+      "id": "shs/product-photo-studio",
+      "display_name": "Product Photo Studio",
+      "version": "1.0.0",
+      "tier": "community",
+      "category": "marketing",
+      "description": "Upload a product photo. Claude writes the listing and five background ideas; ComfyUI places the product on each background.",
+      "requires": [
+        "shs/claude",
+        "shs/comfyui"
+      ],
+      "author": "SelfHostHub",
+      "download_url": "https://raw.githubusercontent.com/selfhosthub/studio-community/main/workflows/shs/product-photo-studio.json",
+      "path": "workflows/shs/product-photo-studio.json"
     }
   ]
 }

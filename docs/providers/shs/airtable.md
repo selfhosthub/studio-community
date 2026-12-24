@@ -164,7 +164,7 @@ Node 2: Airtable Update Records
 
 ## Multi-Node Workflows
 
-> **Plus catalog:** Plus workflows and video walkthroughs come with a [SelfHost Innovators membership](https://www.skool.com/selfhostinnovators).
+> **Plus catalog:** Plus workflows and video walkthroughs need an entitlement token, which is in the Classroom of the [SelfHostHub Community](https://www.skool.com/selfhosthub).
 
 ### CRM Data Sync Pipeline
 

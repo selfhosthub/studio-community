@@ -12,7 +12,7 @@ A workflow is a sequence of connected nodes that automate a task end to end. Eac
 
 **Available to install today: 3.** One Community workflow (Faceless Video Pipeline) and two Plus workflows (Faceless Video API, Faceless Video API Webhook). The other 21 entries below are in development and cannot be installed yet.
 
-Plus workflows require an entitlement token, which comes with a [SelfHost Innovators membership](https://www.skool.com/selfhostinnovators).
+Plus workflows require an entitlement token, which is in the Classroom of the [SelfHostHub Community](https://www.skool.com/selfhosthub).
 
 ### Why Self-Hosted?
 
@@ -161,7 +161,7 @@ Turn a news article into a narrated video with AI-generated images, TTS audio, p
 
 ## Plus Workflows
 
-Require an entitlement token, which comes with a [SelfHost Innovators membership](https://www.skool.com/selfhostinnovators). Multi-node automations aimed at the kind of work agencies bill for.
+Require an entitlement token, which is in the Classroom of the [SelfHostHub Community](https://www.skool.com/selfhosthub). Multi-node automations aimed at the kind of work agencies bill for.
 
 ### AI Email Triage Agent
 
